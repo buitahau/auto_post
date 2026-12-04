@@ -58,4 +58,4 @@ Priority (MoSCoW): all five features are **Must** for the POC. Should-level task
 |---|---|---|---|---|
 | 001 | [Health check endpoint](../tasks/poc-deployment/001-health-check-endpoint.md) | Todo | | Must; after ai-post-generation/002, facebook-publishing/001, admin-access/003 |
 | 002 | [VPS runbook, systemd service and complete env example](../tasks/poc-deployment/002-vps-runbook-and-service.md) | Todo | | Must; after 001; repo artefacts only |
-| 003 | [First live deployment on the VPS](../tasks/poc-deployment/003-first-vps-deployment.md) | Todo | | Must; after 002 and all other Must tasks; needs VPS SSH access and a domain from the user, otherwise `Blocked` |
+| 003 | [First live deployment on the VPS](../tasks/poc-deployment/003-first-vps-deployment.md) | Blocked | | Must; after 002 and all other Must tasks; Blocked: waiting for VPS SSH access and a domain from the user |

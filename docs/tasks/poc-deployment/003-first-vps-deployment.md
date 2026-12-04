@@ -1,7 +1,7 @@
 # 003. First live deployment on the VPS
 
 - **Feature:** [poc-deployment](../../features/poc-deployment.md)
-- **Status:** Todo
+- **Status:** Blocked — Waiting for VPS access and domain (user decision 2026-12-04)
 - **Assignee:** Unassigned (the user, or a developer the user gives VPS access to)
 - **Depends on:** 002, and all Must tasks of admin-access, ai-post-generation, post-review and facebook-publishing
 - **Branch / PR:** Not started
