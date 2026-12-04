@@ -61,7 +61,7 @@ N/A — no UI beyond the JSON health endpoint; the runbook is a document for the
 4. Separate Neon branches for dev, test and the VPS? Recommended default: yes, one each. Assumption: three branches.
 5. Should the health check verify the Claude login (which may use quota) rather than just the binary? Recommended default: binary only; login problems show up as `not_authenticated` on generation. Assumption: binary only.
 6. Is the OS user that is logged in to Claude on the VPS a dedicated user or a personal account? Recommended default: a dedicated non-root user (for example `autopost`) that runs both `claude` login and the app. Assumption: dedicated user; the user may need to log in to Claude again as that user.
-7. Live deployment needs SSH (sudo) access to the VPS and a domain/DNS record, which the agents may not have. Recommended default: the user (or a developer they give access to) performs task 003 by following the runbook and pastes the evidence; the task is `Blocked` until then. Assumption: user-performed.
+7. Live deployment needs SSH (sudo) access to the VPS and a domain/DNS record, which the agents may not have. Recommended default: the user (or a developer they give access to) performs task 003 by following the runbook and pastes the evidence; the task is `Blocked` until then. **Decision (confirmed by the user, 2026-12-04):** VPS access and a domain are not available yet; task 003 stays `Blocked` and local development goes first. The user performs task 003 when access is ready.
 
 ## Completion checklist
 - [ ] [developer] All tasks in [docs/tasks/poc-deployment/](../tasks/poc-deployment/) are `Done`
