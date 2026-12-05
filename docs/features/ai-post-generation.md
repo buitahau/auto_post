@@ -4,7 +4,7 @@
 - **Status:** Todo
 - **Ticket:** N/A — ticket system not defined yet (CLAUDE.md §6 is TBD)
 - **Tasks:** [docs/tasks/ai-post-generation/](../tasks/ai-post-generation/)
-- **Related ADRs / architecture:** [post-lifecycle](../diagram/post-lifecycle.md). Suggested ADRs: "Run the agent via the Claude Code CLI on a Claude subscription instead of the Anthropic API" and "In-process background generation with polling" (see Open questions).
+- **Related ADRs / architecture:** [post-lifecycle](../diagram/post-lifecycle.md). [ADR-0001](../adr/0001-claude-code-cli-on-subscription.md), [ADR-0002](../adr/0002-in-process-generation-queue-with-polling.md), [system-overview](../architecture/system-overview.md).
 
 ## Summary
 The admin types a topic or idea, and the server asks Claude to write a Facebook post about it. Claude runs through the Claude Code CLI in headless mode (`claude -p`) using the Claude subscription already logged in on the machine (local and VPS), not the paid Anthropic API. The result is saved to Neon as a draft, so the admin can review it later even after closing the browser.

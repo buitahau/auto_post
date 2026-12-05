@@ -4,7 +4,7 @@
 - **Status:** Todo
 - **Ticket:** N/A — ticket system not defined yet (CLAUDE.md §6 is TBD)
 - **Tasks:** [docs/tasks/facebook-publishing/](../tasks/facebook-publishing/)
-- **Related ADRs / architecture:** [post-lifecycle](../diagram/post-lifecycle.md). Suggested ADR: "Facebook Page token management for the POC" (see Open questions).
+- **Related ADRs / architecture:** [post-lifecycle](../diagram/post-lifecycle.md). [ADR-0005](../adr/0005-manual-long-lived-facebook-page-token.md), [system-overview](../architecture/system-overview.md).
 
 ## Summary
 After review, the admin publishes a draft as a text post to one configured Facebook Page through the Facebook Graph API, then sees a link to the live post. Failures (expired token, missing permission, rate limit, network) are shown in plain language and can be retried without creating duplicate posts.

@@ -4,7 +4,7 @@
 - **Status:** Todo
 - **Ticket:** N/A — ticket system not defined yet (CLAUDE.md §6 is TBD)
 - **Tasks:** [docs/tasks/post-review/](../tasks/post-review/)
-- **Related ADRs / architecture:** [post-lifecycle](../diagram/post-lifecycle.md)
+- **Related ADRs / architecture:** [post-lifecycle](../diagram/post-lifecycle.md), [system-overview](../architecture/system-overview.md)
 
 ## Summary
 Gives the admin a list of all generated posts and a detail page where they read, edit and save a draft, or discard or regenerate it. This is the human check between the AI draft and the public Facebook Page; nothing is published without the admin acting on this page.
