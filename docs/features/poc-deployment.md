@@ -4,7 +4,7 @@
 - **Status:** Todo
 - **Ticket:** N/A — ticket system not defined yet (CLAUDE.md §6 is TBD)
 - **Tasks:** [docs/tasks/poc-deployment/](../tasks/poc-deployment/)
-- **Related ADRs / architecture:** Runbook to be written at `docs/architecture/vps-deployment.md` (task 002); live deployment in task 003. Suggested ADR: "Host the POC as a long-running Node process on the VPS" (see Open questions).
+- **Related ADRs / architecture:** Runbook to be written at `docs/architecture/vps-deployment.md` (task 002); live deployment in task 003. [ADR-0006](../adr/0006-long-running-node-process-on-vps.md), [system-overview](../architecture/system-overview.md).
 
 ## Summary
 Runs the POC on the VPS where the Claude Code CLI is already logged in, as a long-running Node process under that same OS user, behind HTTPS, with a health check. This is needed because the agent depends on the CLI's local login, so the app can't run on serverless hosting.
