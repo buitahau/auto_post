@@ -1,6 +1,6 @@
 # 0003. Use Drizzle ORM and drizzle-kit with the Neon serverless driver
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 - **Deciders:** Project owner (adopted default from admin-access Open question 6)
 - **Related:** [admin-access](../features/admin-access.md), [admin-access/001](../tasks/admin-access/001-project-skeleton-and-database.md), [ai-post-generation/003](../tasks/ai-post-generation/003-posts-table-and-status-transitions.md), [system-overview](../architecture/system-overview.md)

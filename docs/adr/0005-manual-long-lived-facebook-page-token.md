@@ -1,6 +1,6 @@
 # 0005. Publish to one Facebook Page with a manually managed long-lived Page token
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 - **Deciders:** Project owner (adopted defaults from facebook-publishing Open questions 1–3, 5)
 - **Related:** [facebook-publishing](../features/facebook-publishing.md), [facebook-publishing/001](../tasks/facebook-publishing/001-facebook-graph-client.md), [facebook-publishing/002](../tasks/facebook-publishing/002-publish-draft-to-page.md), [system-overview](../architecture/system-overview.md)

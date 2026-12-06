@@ -12,19 +12,19 @@
 
 - **Project name:** auto-post
 - **Purpose:** An AI agent that creates social media posts and publishes them to Facebook or Threads.
-- **Target users:** TBD <!-- e.g. internal ops team, B2B customers, public consumers -->
+- **Target users:** Single owner (POC)
 - **Key features / scope:** AI-assisted post creation (drafting content), publishing posts to Facebook and/or Threads
-- **Out of scope:** TBD
+- **Out of scope:** Multiple users, Threads, scheduling, media
 
 ## 2. Tech stack
 
 - **Frontend:** TanStack Start + React
 - **Backend:** TanStack Start server functions / API routes
 - **Database / storage:** Neon (serverless PostgreSQL)
-- **Language & version:** TBD <!-- e.g. TypeScript 5 / Node 22, Python 3.12 -->
-- **Package manager:** TBD <!-- npm / pnpm / yarn / bun / uv / poetry -->
-- **Hosting / infra:** TBD <!-- e.g. Vercel, AWS ECS, Docker Compose -->
-- **External services / APIs:** Facebook Graph API (Pages), Threads API (Meta); an LLM provider for content generation (TBD)
+- **Language & version:** TypeScript 5 / Node 22
+- **Package manager:** npm
+- **Hosting / infra:** VPS with systemd and Caddy (ADR-0006)
+- **External services / APIs:** Facebook Graph API (Pages), Threads API (Meta); Claude Code CLI on a Claude subscription for content generation (ADR-0001)
 
 ## 3. Commands
 
@@ -43,12 +43,12 @@
 
 ## 4. Testing
 
-- **Unit test framework:** TBD <!-- e.g. Vitest + Testing Library, Jest, pytest -->
-- **Unit test location / naming:** TBD <!-- e.g. colocated `*.test.ts`, or `tests/` -->
-- **Coverage target:** TBD <!-- e.g. 80% lines for new code, or N/A -->
-- **E2E test suite needed:** TBD <!-- yes / no -->
-- **E2E framework:** TBD <!-- e.g. Playwright, Cypress; N/A if no E2E -->
-- **E2E scope:** TBD <!-- e.g. critical user flows only: login, checkout -->
+- **Unit test framework:** Vitest
+- **Unit test location / naming:** colocated `*.test.ts`
+- **Coverage target:** N/A
+- **E2E test suite needed:** yes
+- **E2E framework:** Playwright (Chromium, run serially)
+- **E2E scope:** Per task `## E2E scenarios` (user-facing flows)
 
 Rules:
 - Every ticket ships with unit tests covering its acceptance criteria.
@@ -58,16 +58,16 @@ Rules:
 ## 5. Git workflow
 
 - **Base branch:** `develop` (PRs target this branch)
-- **Branch naming:** TBD <!-- e.g. `feature/<ticket-id>-short-desc`, `fix/<ticket-id>-...` -->
-- **Commit convention:** TBD <!-- e.g. Conventional Commits: `feat(scope): ...` -->
-- **PR rules:** TBD <!-- e.g. 1 approval required, CI must pass -->
-- **Merge method:** TBD <!-- squash / merge / rebase; delete branch after merge? -->
+- **Branch naming:** `feature/<feature>-<NNN>-<desc>`
+- **Commit convention:** Conventional Commits: `feat(scope): ...`
+- **PR rules:** PR to `develop`; no CI or branch protection yet
+- **Merge method:** Squash, delete branch after merge
 
 ## 6. Tickets
 
-- **Ticket system:** TBD <!-- GitHub Issues / Jira / Linear / pasted text -->
-- **Ticket ID format:** TBD <!-- e.g. `PROJ-123`, `#45` -->
-- **Definition of done:** TBD <!-- e.g. acceptance criteria met, tests pass, reviewed, docs updated -->
+- **Ticket system:** Task files under `docs/tasks/`, tracked in `docs/features/progress.md`
+- **Ticket ID format:** `<feature>/<NNN>`, e.g. `admin-access/001`
+- **Definition of done:** Every item in the task's `## Completion checklist` is ticked
 
 ## 7. Code conventions
 
@@ -79,15 +79,15 @@ Rules:
 
 ## 8. UI / design
 
-- **Design system / component library:** TBD <!-- e.g. shadcn/ui, MUI, custom, or N/A -->
+- **Design system / component library:** N/A (plain CSS)
 - **Visual style:** TBD <!-- e.g. minimal, glassmorphism, brand guidelines link -->
-- **Accessibility target:** TBD <!-- e.g. WCAG 2.1 AA -->
+- **Accessibility target:** WCAG 2.1 AA
 - **Supported devices / browsers:** TBD
 
 ## 9. Environments & secrets
 
-- **Environments:** TBD <!-- e.g. local, staging, production -->
-- **Env file:** TBD <!-- e.g. copy `.env.example` to `.env.local` -->
+- **Environments:** local, test, VPS
+- **Env file:** copy `.env.example` to `.env` (local) and `.env.test` (E2E)
 - Never commit secrets or `.env` files.
 
 ---

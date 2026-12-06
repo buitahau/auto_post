@@ -1,6 +1,6 @@
 # 0006. Host the POC as a long-running Node process on the VPS (systemd + Caddy)
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 - **Deciders:** Project owner (adopted defaults from poc-deployment Open questions 1–3, 6)
 - **Related:** [poc-deployment](../features/poc-deployment.md), [poc-deployment/002](../tasks/poc-deployment/002-vps-runbook-and-service.md), [poc-deployment/003](../tasks/poc-deployment/003-first-vps-deployment.md), [ADR-0001](0001-claude-code-cli-on-subscription.md), [ADR-0002](0002-in-process-generation-queue-with-polling.md)
