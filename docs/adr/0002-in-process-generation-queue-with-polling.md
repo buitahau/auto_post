@@ -1,6 +1,6 @@
 # 0002. In-process background generation with an in-memory queue and polling
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 - **Deciders:** Project owner (adopted default from ai-post-generation Open question 8)
 - **Related:** [ai-post-generation](../features/ai-post-generation.md), [ai-post-generation/001](../tasks/ai-post-generation/001-prompt-template-fake-runner-and-queue.md), [ai-post-generation/005](../tasks/ai-post-generation/005-generation-retry-and-stale-recovery.md), [post-lifecycle](../diagram/post-lifecycle.md), [ADR-0001](0001-claude-code-cli-on-subscription.md)

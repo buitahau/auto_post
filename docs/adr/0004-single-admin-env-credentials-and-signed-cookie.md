@@ -1,6 +1,6 @@
 # 0004. Single admin with env-configured credentials and a signed stateless session cookie
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 - **Deciders:** Project owner (adopted defaults from admin-access Open questions 1–3, 7)
 - **Related:** [admin-access](../features/admin-access.md), [admin-access/002](../tasks/admin-access/002-admin-login-and-logout.md), [admin-access/003](../tasks/admin-access/003-protect-routes-and-rate-limit-login.md), [system-overview](../architecture/system-overview.md)
