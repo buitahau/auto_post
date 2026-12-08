@@ -44,6 +44,25 @@ export async function getPostRow(
   }
 }
 
+/** Reads the error columns of one post row, or null when it does not exist. */
+export async function getPostFailure(id: string): Promise<{
+  status: string
+  errorCode: string | null
+  errorMessage: string | null
+} | null> {
+  const [row] = await testDb().query(
+    `select status, error_code as "errorCode", error_message as "errorMessage"
+       from posts where id = $1`,
+    [id],
+  )
+  if (!row) return null
+  return {
+    status: String(row.status),
+    errorCode: row.errorCode === null ? null : String(row.errorCode),
+    errorMessage: row.errorMessage === null ? null : String(row.errorMessage),
+  }
+}
+
 export interface SeedPost {
   status: string
   topic?: string

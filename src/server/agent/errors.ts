@@ -15,7 +15,8 @@ const NOT_AUTHENTICATED =
 const USAGE_LIMIT =
   /usage limit reached|you['’]ve (?:hit|reached) your [\w -]*limit|limit reached\W+resets/i
 const RESET_EPOCH = /\|(\d{10})\b/
-const RESET_TEXT = /\bresets?(?: at)? +([^\n"]+)/i
+// Stops at the CLI's "·" separator and is capped, so trailing text is left out.
+const RESET_TEXT = /\bresets?(?: at)? +([^\n"·∙]{1,40})/i
 
 /** The `--output-format json` result object; every field is checked before use. */
 export type CliResult = {

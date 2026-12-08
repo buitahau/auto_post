@@ -1,7 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
-import { getPost } from '../server/posts/generate'
+import { useEffect } from 'react'
+import { getPost, retryGeneration } from '../server/posts/generate'
+import { RETRY_FAILED_MESSAGE } from '../shared/error-messages'
 
 export const POLL_INTERVAL_MS = 3000
 
@@ -19,6 +21,34 @@ export function PostPage({ id }: Readonly<{ id: string }>) {
     // The draft is there when the admin comes back to the tab.
     refetchIntervalInBackground: true,
   })
+
+  const queryClient = useQueryClient()
+  const requestRetry = useServerFn(retryGeneration)
+  const retry = useMutation({
+    mutationFn: () => requestRetry({ data: { id } }),
+    onSuccess: async (result) => {
+      // A refused retry means the page is out of date, so load the real state.
+      if (!result.ok) return void (await refetch())
+      // Shows "Generating post" at once, which also restarts the polling.
+      await queryClient.cancelQueries({ queryKey: ['post', id] })
+      queryClient.setQueryData<typeof post>(
+        ['post', id],
+        (old) => old && { ...old, status: 'generating', errorMessage: null },
+      )
+    },
+  })
+  // A retry error belongs to the failure it was clicked on. Drop it once the post
+  // moves on, so that it never shows under a later failure.
+  const resetRetry = retry.reset
+  const status = post?.status
+  useEffect(() => {
+    if (status && status !== 'generation_failed') resetRetry()
+  }, [status, resetRetry])
+  const retryError = retry.isError
+    ? RETRY_FAILED_MESSAGE
+    : retry.data && !retry.data.ok
+      ? retry.data.error
+      : ''
 
   if (post === null) {
     return (
@@ -57,6 +87,16 @@ export function PostPage({ id }: Readonly<{ id: string }>) {
         <button type="button" onClick={() => void refetch()}>
           Try again
         </button>
+      )}
+      {post?.status === 'generation_failed' && (
+        <>
+          <button type="button" disabled={retry.isPending} onClick={() => retry.mutate()}>
+            Retry
+          </button>
+          <p className="error" role="alert">
+            {retryError}
+          </p>
+        </>
       )}
       {post && (
         <>
