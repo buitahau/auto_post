@@ -1,7 +1,7 @@
 # AI post generation (Claude Code CLI on the subscription)
 
 - **Slug:** `ai-post-generation`
-- **Status:** Todo
+- **Status:** In progress
 - **Ticket:** N/A — ticket system not defined yet (CLAUDE.md §6 is TBD)
 - **Tasks:** [docs/tasks/ai-post-generation/](../tasks/ai-post-generation/)
 - **Related ADRs / architecture:** [post-lifecycle](../diagram/post-lifecycle.md). [ADR-0001](../adr/0001-claude-code-cli-on-subscription.md), [ADR-0002](../adr/0002-in-process-generation-queue-with-polling.md), [system-overview](../architecture/system-overview.md).
@@ -77,8 +77,8 @@ E2E runs with `CLAUDE_RUNNER=fake`; stale and failed posts are created with the 
 ## API / data changes
 - Migration: `posts` table: `id` uuid pk, `topic` text not null, `content` text null, `status` text not null (check constraint on the 7 lifecycle values), `error_code` text null, `error_message` text null, `generation_attempts` int not null default 0, `prompt_version` text null, `generation_meta` jsonb null, `facebook_post_id` text null, `facebook_permalink` text null, `published_at` timestamptz null, `created_at` / `updated_at` timestamptz not null default `date_trunc('milliseconds', now())` (millisecond precision so values round-trip through a JS `Date`; every write of `updated_at` uses the same expression). Index on `(status, created_at desc)`.
 - Server functions: `createPostFromTopic(topic)`, `getPost(id)`, `retryGeneration(id)`.
-- New env vars: `CLAUDE_BIN` (default `claude`), `CLAUDE_MODEL` (optional), `CLAUDE_TIMEOUT_MS` (default 180000), `CLAUDE_RUNNER` (`cli` default, or `fake`).
-- New module: `src/server/agent/` (prompt template, queue and fake runner in task 001; CLI runner and error mapping in task 002); shared `src/shared/text-length.ts` (`countChars`).
+- New env vars: `CLAUDE_BIN` (default `claude`), `CLAUDE_MODEL` (optional), `CLAUDE_TIMEOUT_MS` (default 180000), `CLAUDE_RUNNER` (`cli` default, or `fake`), `FAKE_RUNNER_DELAY_MS` (fake runner only, default 300).
+- New module: `src/server/agent/` (prompt template, queue and fake runner in task 001; CLI runner and error mapping in task 002); shared `src/shared/text-length.ts` (`countChars`) and `src/shared/error-messages.ts` (error codes and messages).
 
 ## Open questions
 1. Is running the app's agent on a Claude subscription through the Claude Code CLI acceptable under Anthropic's terms, and for how long? Subscription plans are meant for an individual's own use, and Anthropic says products built for others should use API keys. Recommended default: acceptable only as a single-owner POC where the subscriber is the only admin; switch to an API key (or the Agent SDK with an API key) before any other users, customers or production traffic. **Decision (confirmed by the user, 2026-12-04):** use the subscription-logged-in Claude Code CLI for this single-owner POC only; switch to an Anthropic API key before anyone else uses the app. Suggest an ADR.

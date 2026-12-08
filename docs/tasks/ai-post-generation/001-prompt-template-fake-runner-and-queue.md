@@ -1,20 +1,20 @@
 # 001. Prompt template, fake runner and one-at-a-time queue
 
 - **Feature:** [ai-post-generation](../../features/ai-post-generation.md)
-- **Status:** Todo
+- **Status:** Done
 - **Assignee:** Unassigned
 - **Depends on:** admin-access/001
-- **Branch / PR:** Not started
+- **Branch / PR:** `feature/ai-post-generation-001-prompt-runner-queue`
 
 ## Description
 Build the parts of the server-only agent module that don't touch the real Claude CLI: the versioned prompt template, the runner interface and its result/error types, the FIFO queue that allows one run at a time, the fake runner used by tests and E2E, and the shared character counter used by every length check. Task 002 plugs the real CLI runner into this interface. No UI and no database in this task.
 
 ## Acceptance criteria
-- [ ] AC1 (feature AC9): `buildPrompt(topic)` returns a system prompt and a user prompt; the user prompt contains the topic verbatim between clear delimiters, the template contains every FR8 rule, and the module exports a `PROMPT_VERSION` string.
-- [ ] AC2 (feature AC7): A module-level queue lets only one run execute at a time; queued calls run FIFO, and a failure or throw in one call doesn't block the next.
-- [ ] AC3 (feature AC7): The queue exposes `isQueuedOrRunning(postId)` so stale recovery (task 005) can tell a waiting post from an orphaned one.
-- [ ] AC4 (feature AC11): The runner interface is `generatePost(topic, { attempt })`. With `CLAUDE_RUNNER=fake`, it returns deterministic text that includes the attempt number, exactly `Fake post about <topic> (attempt <n>)`, so a regenerate or retry produces visibly different text; or the error named by a `fake-fail:<code>` prefix in the topic, without spawning any process; with `NODE_ENV=production` the env loader rejects `fake` at startup.
-- [ ] AC5 (feature AC5, FR8): A shared helper `countChars(text)` counts Unicode code points and is the only length counter used by the runner (task 002), the editor (post-review/002) and publish (facebook-publishing/002).
+- [x] AC1 (feature AC9): `buildPrompt(topic)` returns a system prompt and a user prompt; the user prompt contains the topic verbatim between clear delimiters, the template contains every FR8 rule, and the module exports a `PROMPT_VERSION` string.
+- [x] AC2 (feature AC7): A module-level queue lets only one run execute at a time; queued calls run FIFO, and a failure or throw in one call doesn't block the next.
+- [x] AC3 (feature AC7): The queue exposes `isQueuedOrRunning(postId)` so stale recovery (task 005) can tell a waiting post from an orphaned one.
+- [x] AC4 (feature AC11): The runner interface is `generatePost(topic, { attempt })`. With `CLAUDE_RUNNER=fake`, it returns deterministic text that includes the attempt number, exactly `Fake post about <topic> (attempt <n>)`, so a regenerate or retry produces visibly different text; or the error named by a `fake-fail:<code>` prefix in the topic, without spawning any process; with `NODE_ENV=production` the env loader rejects `fake` at startup.
+- [x] AC5 (feature AC5, FR8): A shared helper `countChars(text)` counts Unicode code points and is the only length counter used by the runner (task 002), the editor (post-review/002) and publish (facebook-publishing/002).
 
 ## Implementation notes
 - Files: `src/server/agent/prompt.ts`, `types.ts` (`GenerateResult = { ok: true, text, durationMs, model, promptVersion } | { ok: false, code, message, resetAt? }`), `queue.ts`, `fake-runner.ts`, `index.ts` (picks the runner from env; until task 002 lands, `cli` may throw "not implemented"), and `src/shared/text-length.ts` for `countChars` (shared by server and client).
@@ -35,9 +35,9 @@ Build the parts of the server-only agent module that don't touch the real Claude
 N/A — server-only module with no UI; its behaviour is covered end to end by the E2E scenarios in tasks 004 and 005.
 
 ## Completion checklist
-- [ ] [developer] Every acceptance criterion implemented and ticked in `## Acceptance criteria`
-- [ ] [developer] Unit tests written for every AC and passing
-- [ ] [developer] Lint, type-check, and build pass
-- [ ] [developer] `CLAUDE_RUNNER` and `FAKE_RUNNER_DELAY_MS` added to the env schema and `.env.example` with comments
-- [ ] [tester] E2E — N/A: no user-facing flow in this task (confirmed)
-- [ ] [reviewer] Reviewed; no unresolved 🔴 Must fix or 🟡 Should fix comments
+- [x] [developer] Every acceptance criterion implemented and ticked in `## Acceptance criteria` — AC1–AC5 implemented and covered by tests (AC5: helper in place; its callers arrive in later tasks) · `npm test` · 2026-12-08
+- [x] [developer] Unit tests written for every AC and passing — 190/190 passed (17 files) · `npm test` · 2026-12-08
+- [x] [developer] Lint, type-check, and build pass — all passed · `npm run lint && npm run typecheck && npm run build` · 2026-12-08
+- [x] [developer] `CLAUDE_RUNNER` and `FAKE_RUNNER_DELAY_MS` added to the env schema and `.env.example` with comments — added to `src/server/env.ts` and `.env.example`; `.env.example` tests passed · `npm test` · 2026-12-08
+- [x] [tester] E2E — N/A — server-only module with no user-facing flow; the `## E2E scenarios` section is N/A · 2026-12-08
+- [x] [reviewer] Reviewed; no unresolved 🔴 Must fix or 🟡 Should fix comments — approve, 0 🔴 / 0 🟡 · cycle 1

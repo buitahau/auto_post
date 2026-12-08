@@ -9,6 +9,13 @@ const booleanFlag = z
   .optional()
   .transform((value) => value === 'true')
 
+const milliseconds = (fallback: number) =>
+  z
+    .string()
+    .regex(/^\d*$/, { error: 'must be a whole number of milliseconds' })
+    .optional()
+    .transform((value) => (value ? Number(value) : fallback))
+
 // Later tasks add their variables here and to .env.example.
 export const envSchema = z
   .object({
@@ -23,6 +30,11 @@ export const envSchema = z
     SESSION_SECRET: required().refine((value) => !value || value.length >= 32, {
       error: 'must be at least 32 characters',
     }),
+    CLAUDE_RUNNER: z
+      .enum(['cli', 'fake', ''], { error: 'must be "cli" or "fake"' })
+      .optional()
+      .transform((value) => value || 'cli'),
+    FAKE_RUNNER_DELAY_MS: milliseconds(300),
   })
   .superRefine((env, ctx) => {
     if (env.ENABLE_TEST_HOOKS && env.NODE_ENV === 'production') {
@@ -30,6 +42,13 @@ export const envSchema = z
         code: 'custom',
         path: ['ENABLE_TEST_HOOKS'],
         message: 'must not be enabled when NODE_ENV=production',
+      })
+    }
+    if (env.CLAUDE_RUNNER === 'fake' && env.NODE_ENV === 'production') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CLAUDE_RUNNER'],
+        message: 'must not be "fake" when NODE_ENV=production',
       })
     }
   })

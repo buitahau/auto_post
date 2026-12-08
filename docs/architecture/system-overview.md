@@ -65,7 +65,7 @@ No session, user, or rate-limit tables: the session is a signed cookie and the l
 |---|---|
 | Core | `DATABASE_URL`, `NODE_ENV`, `TRUST_PROXY`, `ENABLE_TEST_HOOKS` (non-production only) |
 | Auth | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` (≥ 32 chars) |
-| Agent | `CLAUDE_BIN`, `CLAUDE_MODEL`, `CLAUDE_TIMEOUT_MS`, `CLAUDE_RUNNER` |
+| Agent | `CLAUDE_BIN`, `CLAUDE_MODEL`, `CLAUDE_TIMEOUT_MS`, `CLAUDE_RUNNER`, `FAKE_RUNNER_DELAY_MS` (fake runner only) |
 | Facebook | `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`, `FB_GRAPH_API_VERSION`, `FB_TIMEOUT_MS`, `FACEBOOK_CLIENT` |
 
 All are listed in `.env.example`, which a unit test checks against the env loader schema.
