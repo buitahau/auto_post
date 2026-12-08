@@ -16,8 +16,8 @@ vi.mock('../server/auth/login', () => ({ login: vi.fn() }))
 beforeEach(() => vi.resetAllMocks())
 afterEach(cleanup)
 
-function submit(username: string, password: string) {
-  render(createElement(LoginPage))
+function submit(username: string, password: string, redirect?: string) {
+  render(createElement(LoginPage, { redirect }))
   fireEvent.change(screen.getByLabelText('Username'), { target: { value: username } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } })
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
@@ -29,8 +29,27 @@ describe('LoginPage', () => {
   it('goes to /posts after a successful sign-in', async () => {
     vi.mocked(login).mockResolvedValue({ ok: true })
     submit('owner', 'pw')
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: '/posts' }))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ href: '/posts' }))
     expect(login).toHaveBeenCalledWith({ data: { username: 'owner', password: 'pw' } })
+  })
+
+  it.each([
+    ['/posts/new', '/posts/new'],
+    ['https://example.com', '/posts'],
+    ['//example.com', '/posts'],
+  ])('lands on the right page for redirect=%s', async (redirect, target) => {
+    vi.mocked(login).mockResolvedValue({ ok: true })
+    submit('owner', 'pw', redirect)
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ href: target }))
+  })
+
+  it('links the error to both inputs', () => {
+    submit('', '')
+    for (const label of ['Username', 'Password']) {
+      const input = screen.getByLabelText(label)
+      expect(input.getAttribute('aria-invalid')).toBe('true')
+      expect(input.getAttribute('aria-describedby')).toBe('login-error')
+    }
   })
 
   it('shows the server error and stays on the page', async () => {

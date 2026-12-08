@@ -15,6 +15,7 @@ export const envSchema = z
     NODE_ENV: z.string().optional(),
     DATABASE_URL: required(),
     ENABLE_TEST_HOOKS: booleanFlag,
+    TRUST_PROXY: booleanFlag,
     ADMIN_USERNAME: required(),
     ADMIN_PASSWORD_HASH: required().refine((value) => !value || isPasswordHash(value), {
       error: 'must be a value from "npm run hash-password"',

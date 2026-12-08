@@ -40,6 +40,7 @@ describe('loadEnv', () => {
     const env = loadEnv({
       ...valid,
       ENABLE_TEST_HOOKS: 'false',
+      TRUST_PROXY: 'false',
       NODE_ENV: 'production',
     })
     expect(env.ENABLE_TEST_HOOKS).toBe(false)
@@ -98,6 +99,7 @@ describe('.env.example', () => {
     expect(Object.fromEntries(entries)).toEqual({
       DATABASE_URL: '',
       ENABLE_TEST_HOOKS: 'false',
+      TRUST_PROXY: 'false',
       ADMIN_USERNAME: '',
       ADMIN_PASSWORD_HASH: '',
       SESSION_SECRET: '',
