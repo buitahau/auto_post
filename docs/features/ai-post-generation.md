@@ -97,6 +97,6 @@ E2E runs with `CLAUDE_RUNNER=fake`; stale and failed posts are created with the 
 - [ ] [developer] All tasks in [docs/tasks/ai-post-generation/](../tasks/ai-post-generation/) are `Done`
 - [ ] [developer] Every acceptance criterion (AC1–AC12) is met and ticked
 - [ ] [tester] All E2E scenarios (E2E-1 to E2E-8) pass in a real browser
-- [ ] [developer] Manual smoke test with the real Claude CLI (`CLAUDE_RUNNER=cli`) produced a draft locally on the subscription login, with evidence (post id, duration)
+- [x] [developer] Manual smoke test with the real Claude CLI (`CLAUDE_RUNNER=cli`) produced a draft locally on the subscription login, with evidence (post id, duration) — post `4196e4b4-43c0-4fd7-8108-edefc2af9630`, CLI duration 4695 ms · 2026-12-08
 - [x] [developer] Open questions resolved; adopted defaults recorded as `Assumption:` (Open question 1 confirmed by the user) — Q1 decision confirmed 2026-12-04, Q2–Q11 each recorded as `Assumption:` · checked 2026-12-08
 - [ ] [developer] `progress.md`, related ADRs, and architecture docs are up to date

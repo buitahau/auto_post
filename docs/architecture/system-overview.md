@@ -11,7 +11,7 @@ Diagrams: [system context and request flow](../diagram/system-context.md) · [po
 ## Components
 | Component | Responsibility | Tech |
 |---|---|---|
-| Web UI | `/login`, `/posts`, `/posts/new`, `/posts/<id>`, `/settings`; polls a generating post every 3 s | TanStack Start routes, React |
+| Web UI | `/login`, `/posts`, `/posts/new`, `/posts/<id>`, `/settings`; polls a generating post every 3 s | TanStack Start routes, React, TanStack Query (polling) |
 | Auth middleware | Global guards: function middleware for server functions, request middleware for server routes. Anonymous → redirect to `/login` or HTTP 401. Server routes must live under `/api/` and protected pages under `src/routes/_authed/`; allowlists are in `src/server/auth/allowlist.ts`. Login rate limit (5 failures / 15 min / IP) | Signed httpOnly cookie, `crypto.scrypt` hash, in-memory counter |
 | Server functions | `login`, `logout`, `getSession`, `createPostFromTopic`, `getPost`, `retryGeneration`, `listPosts`, `updatePostContent`, `discardPost`, `regeneratePost`, `restorePreviousDraft`, `publishPost`, `getFacebookConnection` | TanStack Start server functions |
 | Post lifecycle guard | Single `transitionPost` table of allowed status changes; anything else → HTTP 409. Conditional `UPDATE … WHERE status = …` so concurrent requests can't double-transition | `src/server/posts/` (status union in `src/shared/post-status.ts`), Drizzle, Postgres |

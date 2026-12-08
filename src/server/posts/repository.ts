@@ -1,6 +1,7 @@
 // Server-only data access for `posts`. Status changes go through
 // `transitionPost`; nothing else may write `status`.
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+import { isPostId } from '../../shared/post-id'
 import type { PostStatus } from '../../shared/post-status'
 import { getDb } from '../db/client'
 import { nowMs, posts, type Post } from '../db/schema'
@@ -11,11 +12,9 @@ export type PostPatch = Partial<
   Omit<Post, 'id' | 'topic' | 'status' | 'createdAt' | 'updatedAt'>
 >
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 /** Returns null for an unknown id; a malformed one never reaches the database. */
 export async function getPostById(id: string): Promise<Post | null> {
-  if (!UUID.test(id)) return null
+  if (!isPostId(id)) return null
   const [post] = await getDb().select().from(posts).where(eq(posts.id, id))
   return post ?? null
 }
@@ -72,7 +71,7 @@ export async function transitionPost(
   // Only the pairs are checked here; the UPDATE itself checks the content.
   const allowed = from.length > 0 && from.every((status) => isPairAllowed(status, to))
 
-  if (allowed && UUID.test(id)) {
+  if (allowed && isPostId(id)) {
     const [post] = await getDb()
       .update(posts)
       .set({ ...patch, status: to, updatedAt: nowMs })

@@ -29,12 +29,15 @@ beforeEach(() => {
 })
 
 describe('anonymous visitor', () => {
-  it.each(['/posts', '/posts/new'])('is sent from %s to login', async (path) => {
-    anonymous()
-    const { location } = (await visit(path)).state
-    expect(location.pathname).toBe('/login')
-    expect(location.search).toEqual({ redirect: path })
-  })
+  it.each(['/posts', '/posts/new', '/posts/abc'])(
+    'is sent from %s to login',
+    async (path) => {
+      anonymous()
+      const { location } = (await visit(path)).state
+      expect(location.pathname).toBe('/login')
+      expect(location.search).toEqual({ redirect: path })
+    },
+  )
 
   it('is sent from / to /login', async () => {
     anonymous()
@@ -48,13 +51,9 @@ describe('signed-in admin', () => {
     expect((await visit('/')).state.location.pathname).toBe('/posts')
   })
 
-  it.each([
-    ['/posts', 'Posts'],
-    ['/posts/new', 'New post'],
-  ])('sees the %s placeholder heading', async (path, heading) => {
+  it('sees the /posts placeholder heading', async () => {
     signedIn()
-    const router = await visit(path)
-    expect(router.state.location.pathname).toBe(path)
+    const router = await visit('/posts')
     const page = router.state.matches.at(-1)!.routeId
     const routes = router.routesById as unknown as Record<
       string,
@@ -62,7 +61,17 @@ describe('signed-in admin', () => {
     >
     const Component = routes[page]!.options.component
     expect(renderToStaticMarkup(createElement(Component))).toBe(
-      `<main><h1>${heading}</h1></main>`,
+      '<main><h1>Posts</h1></main>',
     )
+  })
+
+  it.each([
+    ['/posts/new', '/_authed/posts/new'],
+    ['/posts/abc', '/_authed/posts/$id'],
+  ])('reaches the page for %s', async (path, routeId) => {
+    signedIn()
+    const router = await visit(path)
+    expect(router.state.location.pathname).toBe(path)
+    expect(router.state.matches.at(-1)!.routeId).toBe(routeId)
   })
 })

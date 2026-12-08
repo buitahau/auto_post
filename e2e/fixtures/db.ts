@@ -18,6 +18,32 @@ export async function resetDb(): Promise<void> {
   if (row?.exists) await sql.query('truncate table posts restart identity cascade')
 }
 
+/** Counts the rows whose topic matches exactly. Used to prove no row was created. */
+export async function countPostsByTopic(topic: string): Promise<number> {
+  const [row] = await testDb().query(
+    'select count(*)::int as "count" from posts where topic = $1',
+    [topic],
+  )
+  return Number(row?.count ?? 0)
+}
+
+/** Reads one post row by id, or null when it does not exist. */
+export async function getPostRow(
+  id: string,
+): Promise<{ topic: string; status: string; generationAttempts: number } | null> {
+  const [row] = await testDb().query(
+    `select topic, status, generation_attempts as "generationAttempts"
+       from posts where id = $1`,
+    [id],
+  )
+  if (!row) return null
+  return {
+    topic: String(row.topic),
+    status: String(row.status),
+    generationAttempts: Number(row.generationAttempts),
+  }
+}
+
 export interface SeedPost {
   status: string
   topic?: string
