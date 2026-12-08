@@ -83,6 +83,31 @@ describe('loadEnv admin variables', () => {
   })
 })
 
+describe('loadEnv runner variables', () => {
+  it.each([undefined, ''])('defaults CLAUDE_RUNNER=%j to cli and 300 ms', (value) => {
+    const env = loadEnv({ ...valid, CLAUDE_RUNNER: value, FAKE_RUNNER_DELAY_MS: value })
+    expect(env.CLAUDE_RUNNER).toBe('cli')
+    expect(env.FAKE_RUNNER_DELAY_MS).toBe(300)
+  })
+
+  it('accepts fake outside production and rejects it in production', () => {
+    const fake = { ...valid, CLAUDE_RUNNER: 'fake' }
+    expect(loadEnv(fake).CLAUDE_RUNNER).toBe('fake')
+    expect(() => loadEnv({ ...fake, NODE_ENV: 'production' })).toThrow(
+      /CLAUDE_RUNNER must not be "fake" when NODE_ENV=production/,
+    )
+  })
+
+  it('rejects an unknown runner and a non-numeric delay', () => {
+    expect(() => loadEnv({ ...valid, CLAUDE_RUNNER: 'api' })).toThrow(
+      /CLAUDE_RUNNER must be "cli" or "fake"/,
+    )
+    expect(() => loadEnv({ ...valid, FAKE_RUNNER_DELAY_MS: '-1' })).toThrow(
+      /FAKE_RUNNER_DELAY_MS must be a whole number/,
+    )
+  })
+})
+
 describe('.env.example', () => {
   const example = readFileSync(new URL('../../.env.example', import.meta.url), 'utf8')
   const entries = example
@@ -103,6 +128,8 @@ describe('.env.example', () => {
       ADMIN_USERNAME: '',
       ADMIN_PASSWORD_HASH: '',
       SESSION_SECRET: '',
+      CLAUDE_RUNNER: 'cli',
+      FAKE_RUNNER_DELAY_MS: '',
     })
   })
 
