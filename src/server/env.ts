@@ -35,6 +35,19 @@ export const envSchema = z
       .optional()
       .transform((value) => value || 'cli'),
     FAKE_RUNNER_DELAY_MS: milliseconds(300),
+    CLAUDE_BIN: z
+      .string()
+      .optional()
+      .transform((value) => value?.trim() || 'claude'),
+    CLAUDE_MODEL: z
+      .string()
+      .optional()
+      .transform((value) => value?.trim() || undefined),
+    // setTimeout fires at once above 2^31-1, so both ends are bounded.
+    CLAUDE_TIMEOUT_MS: milliseconds(180_000).refine(
+      (value) => value > 0 && value <= 2_147_483_647,
+      { error: 'must be between 1 and 2147483647 milliseconds' },
+    ),
   })
   .superRefine((env, ctx) => {
     if (env.ENABLE_TEST_HOOKS && env.NODE_ENV === 'production') {

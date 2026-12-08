@@ -1,4 +1,5 @@
 import { loadEnv } from '../env'
+import { createCliRunner } from './claude-runner'
 import { createFakeRunner } from './fake-runner'
 import type { Runner } from './types'
 
@@ -10,5 +11,9 @@ export const generatePost: Runner = async (topic, options) => {
   if (env.CLAUDE_RUNNER === 'fake') {
     return createFakeRunner(env.FAKE_RUNNER_DELAY_MS)(topic, options)
   }
-  throw new Error('The Claude CLI runner is not implemented yet')
+  return createCliRunner({
+    bin: env.CLAUDE_BIN,
+    model: env.CLAUDE_MODEL,
+    timeoutMs: env.CLAUDE_TIMEOUT_MS,
+  })(topic, options)
 }

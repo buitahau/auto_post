@@ -108,6 +108,21 @@ describe('loadEnv runner variables', () => {
   })
 })
 
+describe('loadEnv CLI variables', () => {
+  it('defaults the binary, model and timeout', () => {
+    const env = loadEnv({ ...valid, CLAUDE_BIN: '', CLAUDE_MODEL: '' })
+    expect(env.CLAUDE_BIN).toBe('claude')
+    expect(env.CLAUDE_MODEL).toBeUndefined()
+    expect(env.CLAUDE_TIMEOUT_MS).toBe(180_000)
+  })
+
+  it.each(['0', '2147483648', 'soon'])('rejects CLAUDE_TIMEOUT_MS=%j', (value) => {
+    expect(() => loadEnv({ ...valid, CLAUDE_TIMEOUT_MS: value })).toThrow(
+      /CLAUDE_TIMEOUT_MS must be/,
+    )
+  })
+})
+
 describe('.env.example', () => {
   const example = readFileSync(new URL('../../.env.example', import.meta.url), 'utf8')
   const entries = example
@@ -130,6 +145,9 @@ describe('.env.example', () => {
       SESSION_SECRET: '',
       CLAUDE_RUNNER: 'cli',
       FAKE_RUNNER_DELAY_MS: '',
+      CLAUDE_BIN: '',
+      CLAUDE_MODEL: '',
+      CLAUDE_TIMEOUT_MS: '',
     })
   })
 

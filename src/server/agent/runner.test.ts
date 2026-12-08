@@ -83,10 +83,3 @@ describe('generatePost with CLAUDE_RUNNER=fake', () => {
     )
   })
 })
-
-describe('generatePost with CLAUDE_RUNNER=cli', () => {
-  it('is not implemented yet', async () => {
-    vi.stubEnv('CLAUDE_RUNNER', 'cli')
-    await expect(generatePost('bread', { attempt: 1 })).rejects.toThrow(/not implemented/)
-  })
-})
