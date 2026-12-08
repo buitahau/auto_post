@@ -20,6 +20,9 @@ beforeEach(() => {
   delete globals.__autoPostStartupSteps
   vi.stubEnv('DATABASE_URL', 'postgresql://u:p@host.example/db')
   vi.stubEnv('ENABLE_TEST_HOOKS', 'false')
+  vi.stubEnv('ADMIN_USERNAME', 'owner')
+  vi.stubEnv('ADMIN_PASSWORD_HASH', `scrypt:${'a'.repeat(22)}:${'b'.repeat(86)}`)
+  vi.stubEnv('SESSION_SECRET', 's'.repeat(32))
   vi.stubEnv('NODE_ENV', 'test')
   vi.stubEnv('PROD', false)
   vi.spyOn(console, 'log').mockImplementation(() => {})
@@ -75,6 +78,15 @@ describe('runStartup', () => {
     await expect(runStartup()).rejects.toThrow(/DATABASE_URL/)
     expect(checkDatabase).not.toHaveBeenCalled()
   })
+
+  it.each(['ADMIN_USERNAME', 'ADMIN_PASSWORD_HASH', 'SESSION_SECRET'])(
+    'fails startup naming %s when it is missing',
+    async (name) => {
+      vi.stubEnv(name, '')
+      const { runStartup } = await importStartup()
+      await expect(runStartup()).rejects.toThrow(`${name} is required`)
+    },
+  )
 
   it('rejects on a database failure and runs no step', async () => {
     const { runStartup, registerStartupStep, checkDatabase } = await importStartup()

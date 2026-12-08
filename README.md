@@ -11,6 +11,32 @@ An AI agent that creates social media posts and publishes them to **Facebook** o
 
 ---
 
+## Running the app
+
+```bash
+npm install
+cp .env.example .env        # then fill it in (see below)
+npm run dev                 # http://localhost:3000
+```
+
+### Admin sign-in
+
+The server refuses to start (in dev, every request returns 503) until these are set in `.env`:
+
+| Variable | Value |
+|---|---|
+| `ADMIN_USERNAME` | the name you sign in with |
+| `ADMIN_PASSWORD_HASH` | the output of `npm run hash-password`, which prompts for your password |
+| `SESSION_SECRET` | at least 32 random characters, e.g. `openssl rand -base64 48` |
+
+`npm run hash-password` prints a `scrypt:...` value; paste it as is, without quotes. Changing the password means generating a new hash and restarting. Changing `SESSION_SECRET` signs out every session.
+
+### E2E tests
+
+`npm run e2e` reads `.env.test`. Besides the variables above (use throwaway values, never your real password), set `E2E_ADMIN_PASSWORD` to the plain password matching `ADMIN_PASSWORD_HASH`, so the specs can sign in.
+
+---
+
 ## Project tooling
 
 This project is built from a Claude project template: a starter template for running a project with [Claude Code](https://claude.com/claude-code). It comes with ready-made subagents, skills, and workflows. Together they take a raw requirement through analysis, implementation, review, E2E testing, and PR/merge, with all project docs kept in a fixed structure under `docs/`.

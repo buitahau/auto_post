@@ -1,4 +1,8 @@
 import { z } from 'zod'
+import { isPasswordHash } from './auth/password'
+
+const required = () =>
+  z.string({ error: 'is required' }).trim().min(1, { error: 'is required' })
 
 const booleanFlag = z
   .enum(['true', 'false', ''], { error: 'must be "true" or "false"' })
@@ -9,11 +13,15 @@ const booleanFlag = z
 export const envSchema = z
   .object({
     NODE_ENV: z.string().optional(),
-    DATABASE_URL: z
-      .string({ error: 'is required' })
-      .trim()
-      .min(1, { error: 'is required' }),
+    DATABASE_URL: required(),
     ENABLE_TEST_HOOKS: booleanFlag,
+    ADMIN_USERNAME: required(),
+    ADMIN_PASSWORD_HASH: required().refine((value) => !value || isPasswordHash(value), {
+      error: 'must be a value from "npm run hash-password"',
+    }),
+    SESSION_SECRET: required().refine((value) => !value || value.length >= 32, {
+      error: 'must be at least 32 characters',
+    }),
   })
   .superRefine((env, ctx) => {
     if (env.ENABLE_TEST_HOOKS && env.NODE_ENV === 'production') {

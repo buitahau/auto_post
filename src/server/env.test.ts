@@ -3,25 +3,33 @@ import { describe, expect, it } from 'vitest'
 import { envSchema, loadEnv } from './env'
 
 const DATABASE_URL = 'postgresql://user:secret@host.example/db'
+const auth = {
+  ADMIN_USERNAME: 'owner',
+  ADMIN_PASSWORD_HASH: `scrypt:${'a'.repeat(22)}:${'b'.repeat(86)}`,
+  SESSION_SECRET: 's'.repeat(32),
+}
+const valid = { DATABASE_URL, ...auth }
 
 describe('loadEnv', () => {
   it('accepts a valid environment and defaults ENABLE_TEST_HOOKS to false', () => {
-    expect(loadEnv({ DATABASE_URL }).ENABLE_TEST_HOOKS).toBe(false)
+    expect(loadEnv(valid).ENABLE_TEST_HOOKS).toBe(false)
   })
 
   it.each([undefined, '', '   '])('rejects DATABASE_URL=%j and names it', (value) => {
-    expect(() => loadEnv({ DATABASE_URL: value })).toThrow(/DATABASE_URL is required/)
+    expect(() => loadEnv({ ...valid, DATABASE_URL: value })).toThrow(
+      /DATABASE_URL is required/,
+    )
   })
 
   it('rejects ENABLE_TEST_HOOKS=true in production', () => {
     expect(() =>
-      loadEnv({ DATABASE_URL, ENABLE_TEST_HOOKS: 'true', NODE_ENV: 'production' }),
+      loadEnv({ ...valid, ENABLE_TEST_HOOKS: 'true', NODE_ENV: 'production' }),
     ).toThrow(/ENABLE_TEST_HOOKS must not be enabled/)
   })
 
   it('allows ENABLE_TEST_HOOKS=true outside production', () => {
     const env = loadEnv({
-      DATABASE_URL,
+      ...valid,
       ENABLE_TEST_HOOKS: 'true',
       NODE_ENV: 'development',
     })
@@ -30,7 +38,7 @@ describe('loadEnv', () => {
 
   it('allows ENABLE_TEST_HOOKS=false in production', () => {
     const env = loadEnv({
-      DATABASE_URL,
+      ...valid,
       ENABLE_TEST_HOOKS: 'false',
       NODE_ENV: 'production',
     })
@@ -38,8 +46,38 @@ describe('loadEnv', () => {
   })
 
   it('rejects a non-boolean ENABLE_TEST_HOOKS without echoing values', () => {
-    expect(() => loadEnv({ DATABASE_URL, ENABLE_TEST_HOOKS: 'yes' })).toThrow(
+    expect(() => loadEnv({ ...valid, ENABLE_TEST_HOOKS: 'yes' })).toThrow(
       /^Invalid environment: ENABLE_TEST_HOOKS must be "true" or "false"$/,
+    )
+  })
+})
+
+describe('loadEnv admin variables', () => {
+  it.each(['ADMIN_USERNAME', 'ADMIN_PASSWORD_HASH', 'SESSION_SECRET'])(
+    'names %s when it is missing or empty',
+    (name) => {
+      for (const value of [undefined, '']) {
+        expect(() => loadEnv({ ...valid, [name]: value })).toThrow(`${name} is required`)
+      }
+    },
+  )
+
+  it('names every missing variable at once', () => {
+    expect(() => loadEnv({ DATABASE_URL })).toThrow(
+      /ADMIN_USERNAME.*ADMIN_PASSWORD_HASH.*SESSION_SECRET/,
+    )
+  })
+
+  it('rejects a 31-character SESSION_SECRET and accepts 32', () => {
+    expect(() => loadEnv({ ...valid, SESSION_SECRET: 's'.repeat(31) })).toThrow(
+      /SESSION_SECRET must be at least 32 characters/,
+    )
+    expect(loadEnv(valid).SESSION_SECRET).toHaveLength(32)
+  })
+
+  it('rejects a plain password as ADMIN_PASSWORD_HASH without echoing it', () => {
+    expect(() => loadEnv({ ...valid, ADMIN_PASSWORD_HASH: 'hunter2' })).toThrow(
+      /^Invalid environment: ADMIN_PASSWORD_HASH must be a value from "npm run hash-password"$/,
     )
   })
 })
@@ -60,6 +98,9 @@ describe('.env.example', () => {
     expect(Object.fromEntries(entries)).toEqual({
       DATABASE_URL: '',
       ENABLE_TEST_HOOKS: 'false',
+      ADMIN_USERNAME: '',
+      ADMIN_PASSWORD_HASH: '',
+      SESSION_SECRET: '',
     })
   })
 
