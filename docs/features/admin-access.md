@@ -85,6 +85,6 @@ Sets up the application skeleton (TanStack Start, Neon, test tooling) and restri
 - [ ] [developer] All tasks in [docs/tasks/admin-access/](../tasks/admin-access/) are `Done`
 - [ ] [developer] Every acceptance criterion (AC1–AC10) is met and ticked
 - [ ] [tester] All E2E scenarios (E2E-1 to E2E-9) pass in a real browser
-- [ ] [developer] Open questions resolved; adopted defaults recorded as `Assumption:`
+- [x] [developer] Open questions resolved; adopted defaults recorded as `Assumption:` — questions 1–7 each record an `Assumption:` · checked in this spec · 2026-12-08
 - [x] [developer] CLAUDE.md §2–§4 commands and tooling filled in from the skeleton (task 001) — §3 and §4 filled · admin-access/001 · 2026-12-08
 - [ ] [developer] `progress.md`, related ADRs, and architecture docs are up to date

@@ -13,3 +13,50 @@ main {
   margin: 0 auto;
   padding: 2rem 1rem;
 }
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid GrayText;
+}
+
+.app-header button {
+  margin-left: auto;
+}
+
+.card {
+  max-width: 22rem;
+  margin: 10vh auto 0;
+  padding: 1.5rem;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+}
+
+.card h1 {
+  margin-top: 0;
+}
+
+.card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+input,
+button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font: inherit;
+}
+
+.error {
+  color: light-dark(#b00020, #ff8a80);
+}
+
+.card .error {
+  margin: 0;
+  min-height: 1.5em;
+}

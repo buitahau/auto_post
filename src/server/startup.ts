@@ -39,7 +39,7 @@ export function runStartup(): Promise<void> {
   return globals.__autoPostStartup
 }
 
-function isProduction(): boolean {
+export function isProduction(): boolean {
   // import.meta.env.PROD covers a built server started without NODE_ENV.
   return import.meta.env.PROD || process.env.NODE_ENV === 'production'
 }
