@@ -9,7 +9,7 @@ Statuses: `Todo` · `In progress` · `In review` · `Done` · `Blocked`
 | Feature | Status | Tasks done | Owner | Spec |
 |---|---|---|---|---|
 | admin-access | Done | 3 / 3 | Unassigned | [spec](admin-access.md) |
-| ai-post-generation | In progress | 2 / 5 | Unassigned | [spec](ai-post-generation.md) |
+| ai-post-generation | In progress | 3 / 5 | Unassigned | [spec](ai-post-generation.md) |
 | post-review | Todo | 0 / 4 | Unassigned | [spec](post-review.md) |
 | facebook-publishing | Todo | 0 / 4 | Unassigned | [spec](facebook-publishing.md) |
 | poc-deployment | Todo | 0 / 3 | Unassigned | [spec](poc-deployment.md) |
@@ -30,7 +30,7 @@ Priority (MoSCoW): all five features are **Must** for the POC. Should-level task
 |---|---|---|---|---|
 | 001 | [Prompt template, fake runner and one-at-a-time queue](../tasks/ai-post-generation/001-prompt-template-fake-runner-and-queue.md) | Done | | Must; after admin-access/001 |
 | 002 | [Claude CLI runner on the subscription login](../tasks/ai-post-generation/002-claude-cli-runner.md) | Done | | Must; after 001 |
-| 003 | [Posts table and status-transition guard](../tasks/ai-post-generation/003-posts-table-and-status-transitions.md) | Todo | | Must; after admin-access/001; parallel with 001–002 |
+| 003 | [Posts table and status-transition guard](../tasks/ai-post-generation/003-posts-table-and-status-transitions.md) | Done | | Must; after admin-access/001; parallel with 001–002 |
 | 004 | [Topic form, background generation and draft view](../tasks/ai-post-generation/004-topic-form-and-draft-generation.md) | Todo | | Must; after 001, 002, 003, admin-access/003 |
 | 005 | [Generation failure messages, retry and stale recovery](../tasks/ai-post-generation/005-generation-retry-and-stale-recovery.md) | Todo | | Must; after 004 |
 
