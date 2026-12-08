@@ -9,7 +9,7 @@ function testDb() {
   return neon(url)
 }
 
-/** Empties `posts`. A no-op until the table exists. */
+/** Empties `posts`. A no-op on a database that has not been migrated. */
 export async function resetDb(): Promise<void> {
   const sql = testDb()
   const [row] = await sql.query(
@@ -29,8 +29,7 @@ export interface SeedPost {
   errorMessage?: string | null
 }
 
-// TODO(ai-post-generation/003): align these columns with src/server/db/schema.ts.
-/** Inserts a post row and returns its id. Needs the table from ai-post-generation/003. */
+/** Inserts a post row and returns its id. Columns follow src/server/db/schema.ts. */
 export async function seedPost({
   status,
   topic = 'E2E topic',

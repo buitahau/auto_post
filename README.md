@@ -31,6 +31,10 @@ The server refuses to start (in dev, every request returns 503) until these are 
 
 `npm run hash-password` prints a `scrypt:...` value; paste it as is, without quotes. Changing the password means generating a new hash and restarting. Changing `SESSION_SECRET` signs out every session.
 
+### Unit tests
+
+`npm test` includes repository tests that run against the real database in `.env.test`, so create that file and run `npm run db:migrate:test` first. Use a Neon branch separate from your dev one: `npm run e2e` empties the `posts` table.
+
 ### E2E tests
 
 `npm run e2e` reads `.env.test`. Besides the variables above (use throwaway values, never your real password), set `E2E_ADMIN_PASSWORD` to the plain password matching `ADMIN_PASSWORD_HASH`, so the specs can sign in.
