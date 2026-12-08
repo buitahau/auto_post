@@ -1,11 +1,15 @@
-// Post creation and background generation (ADR-0002). Server-only: the client
+// Post creation, retry and background generation (ADR-0002). Server-only: the client
 // reaches it through the server functions in `generate.ts`.
+import { setResponseStatus } from '@tanstack/react-start/server'
+import { errorMessageFor, RETRY_FAILED_MESSAGE } from '../../shared/error-messages'
 import { isPostId } from '../../shared/post-id'
 import type { PostStatus } from '../../shared/post-status'
 import { validateTopic } from '../../shared/topic'
 import { generatePost, type GenerateResult } from '../agent'
 import { failure } from '../agent/errors'
 import { generationQueue } from '../agent/queue'
+import { recoverIfStale } from '../agent/recovery'
+import { conflictResult } from './conflict'
 import { InvalidTransitionError, PostNotFoundError } from './errors'
 import { getPostById, insertGeneratingPost, transitionPost } from './repository'
 
@@ -39,10 +43,46 @@ export async function createPost(input: unknown): Promise<CreatePostResult> {
 
 export async function readPost(id: unknown): Promise<PostView | null> {
   if (!isPostId(id)) return null
-  const post = await getPostById(id)
+  const found = await getPostById(id)
+  const post = found && (await recoverIfStale(found))
   if (!post) return null
   const { topic, content, status, errorMessage } = post
   return { id: post.id, topic, content, status, errorMessage }
+}
+
+/**
+ * Starts the next attempt of a failed post. Throws `InvalidTransitionError` when
+ * the post is not `generation_failed`, for example after a second click.
+ */
+export async function retryPost(id: unknown): Promise<void> {
+  const post = isPostId(id) ? await getPostById(id) : null
+  if (!post) throw new PostNotFoundError()
+  const attempt = post.generationAttempts + 1
+  await transitionPost(
+    post.id,
+    ['generation_failed'],
+    'generating',
+    { errorCode: null, errorMessage: null, generationAttempts: attempt },
+    { expectedAttempts: post.generationAttempts },
+  )
+  startGeneration(post.id, attempt)
+}
+
+/** `retryPost` as a typed result, with the matching HTTP status on failure. */
+export async function retryResult(id: unknown) {
+  try {
+    await retryPost(id)
+    return { ok: true as const }
+  } catch (error) {
+    if (error instanceof InvalidTransitionError) return conflictResult(error)
+    if (error instanceof PostNotFoundError) {
+      setResponseStatus(404)
+      return { ok: false as const, error: error.message }
+    }
+    console.error(`[generation] retry failed: ${String(error)}`)
+    setResponseStatus(500)
+    return { ok: false as const, error: RETRY_FAILED_MESSAGE }
+  }
 }
 
 /** Fire and forget: nothing awaits the run, so every error ends here. */
@@ -106,7 +146,10 @@ async function saveResult(
         errorCode: null,
         errorMessage: null,
       }
-    : { errorCode: result.code, errorMessage: result.message }
+    : {
+        errorCode: result.code,
+        errorMessage: errorMessageFor(result.code, result.resetAt),
+      }
 
   try {
     await transitionPost(postId, ['generating'], to, patch, { expectedAttempts: attempt })

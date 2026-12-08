@@ -1,7 +1,7 @@
-// Server functions for creating and reading posts. Both are admin-only through
-// the global `requireAdmin` middleware.
+// Server functions for creating, reading and retrying posts. All are admin-only
+// through the global `requireAdmin` middleware.
 import { createServerFn } from '@tanstack/react-start'
-import { createPost, readPost } from './generation'
+import { createPost, readPost, retryResult } from './generation'
 
 export const createPostFromTopic = createServerFn({ method: 'POST' })
   // `createPost` validates, so a bad value gets a typed error result.
@@ -11,3 +11,7 @@ export const createPostFromTopic = createServerFn({ method: 'POST' })
 export const getPost = createServerFn({ method: 'GET' })
   .validator((data: { id: string }) => data)
   .handler(({ data }) => readPost(data?.id))
+
+export const retryGeneration = createServerFn({ method: 'POST' })
+  .validator((data: { id: string }) => data)
+  .handler(({ data }) => retryResult(data?.id))

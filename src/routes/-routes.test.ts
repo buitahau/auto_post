@@ -10,6 +10,7 @@ import { getSession } from '../server/auth/get-session'
 vi.mock('../server/auth/get-session', () => ({ getSession: vi.fn() }))
 vi.mock('../server/auth/login', () => ({ login: vi.fn() }))
 vi.mock('../server/auth/logout', () => ({ logout: vi.fn() }))
+vi.mock('../server/posts/generate', () => ({}))
 
 async function visit(path: string) {
   const router = createRouter({

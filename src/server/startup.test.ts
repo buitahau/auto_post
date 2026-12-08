@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./db/check', () => ({ checkDatabase: vi.fn() }))
+// The gate registers the real steps; this one would query the database.
+vi.mock('./agent/recovery', () => ({ sweepGenerating: vi.fn() }))
 
 const globals = globalThis as {
   __autoPostStartup?: unknown

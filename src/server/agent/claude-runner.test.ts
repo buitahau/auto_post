@@ -319,6 +319,12 @@ describe('result mapping (AC5)', () => {
       result("You've hit your session limit · resets 3pm (UTC)", { is_error: true }),
       '3pm (UTC)',
     ],
+    [
+      result("You've hit your usage limit · resets 3pm · /upgrade to increase it.", {
+        is_error: true,
+      }),
+      '3pm',
+    ],
   ])('maps a usage limit with its reset time (%#)', async (stdout, resetAt) => {
     script({ stdout, exitCode: 1 })
     await expect(run()).resolves.toMatchObject({ code: 'usage_limit', resetAt })
