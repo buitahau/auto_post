@@ -1,0 +1,16 @@
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build output and tool caches
+.output/
+.nitro/
+.tanstack/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log

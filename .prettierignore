@@ -1,0 +1,12 @@
+.output/
+.nitro/
+.tanstack/
+.claude/
+docs/
+migrations/
+test-results/
+playwright-report/
+src/routeTree.gen.ts
+package-lock.json
+CLAUDE.md
+README.md

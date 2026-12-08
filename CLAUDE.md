@@ -1,13 +1,5 @@
 # CLAUDE.md
 
-> **Template setup — read this first, Claude.**
-> This file was created from a project template. Any field marked `TBD` has not been filled in yet.
-> At the start of a session, if any `TBD` fields remain in the sections below, **ask the user to fill them in before doing other work** (use the AskUserQuestion tool, grouping related fields, max 4 questions per call). Suggest sensible defaults based on the codebase where possible.
-> Write the answers into this file, replacing `TBD`. Once nothing is `TBD`, delete this setup block.
-> If the user wants to skip a field, write `N/A` so you don't ask again.
-
----
-
 ## 1. Project overview
 
 - **Project name:** auto-post
@@ -30,16 +22,16 @@
 
 | Task | Command |
 |---|---|
-| Install deps | TBD |
-| Run dev server | TBD |
-| Unit tests | TBD |
-| Single test file | TBD |
-| E2E tests | TBD |
-| Lint | TBD |
-| Type-check | TBD |
-| Format | TBD |
-| Build | TBD |
-| DB migrate | TBD |
+| Install deps | `npm install` |
+| Run dev server | `npm run dev` (http://localhost:3000) |
+| Unit tests | `npm test` |
+| Single test file | `npm test -- src/server/env.test.ts` |
+| E2E tests | `npm run e2e` (needs `.env.test`; port 3000 free) |
+| Lint | `npm run lint` |
+| Type-check | `npm run typecheck` |
+| Format | `npm run format` (check: `npm run format:check`) |
+| Build | `npm run build` (run: `npm start`) |
+| DB migrate | `npm run db:migrate` (new migration: `npm run db:generate`; `.env.test` database: `npm run db:migrate:test`) |
 
 ## 4. Testing
 
@@ -49,6 +41,7 @@
 - **E2E test suite needed:** yes
 - **E2E framework:** Playwright (Chromium, run serially)
 - **E2E scope:** Per task `## E2E scenarios` (user-facing flows)
+- **E2E conventions:** specs in `e2e/`; `workers: 1`, `fullyParallel: false`; Playwright starts the dev server with env from `.env.test`. Specs that depend on DB state call `resetDb()` (`e2e/fixtures/db.ts`, also `seedPost()`) in `beforeEach`. `e2e/fixtures/auth.ts` is a stub until admin-access/002.
 
 Rules:
 - Every ticket ships with unit tests covering its acceptance criteria.
@@ -71,18 +64,18 @@ Rules:
 
 ## 7. Code conventions
 
-- **Folder structure:** TBD <!-- brief map of the main directories -->
-- **Style / lint rules:** TBD <!-- e.g. ESLint + Prettier config in repo -->
-- **Naming:** TBD
-- **Error handling / logging:** TBD
-- **API style:** TBD <!-- REST / GraphQL / tRPC; versioning; response format -->
+- **Folder structure:** `src/routes/` (file-based routes), `src/components/`, `src/server/` (server-only: env, startup, gate, `plugins/`, `db/`), `e2e/` (specs, `fixtures/`), `migrations/`, `docs/`
+- **Style / lint rules:** ESLint (`eslint.config.js`) + Prettier (`.prettierrc.json`)
+- **Naming:** Standard TypeScript naming
+- **Error handling / logging:** Server functions return typed error results; log to the console, never secrets
+- **API style:** TanStack Start server functions, plus `/api` server routes
 
 ## 8. UI / design
 
 - **Design system / component library:** N/A (plain CSS)
-- **Visual style:** TBD <!-- e.g. minimal, glassmorphism, brand guidelines link -->
+- **Visual style:** Minimal plain CSS
 - **Accessibility target:** WCAG 2.1 AA
-- **Supported devices / browsers:** TBD
+- **Supported devices / browsers:** Latest desktop and mobile browsers
 
 ## 9. Environments & secrets
 

@@ -1,7 +1,7 @@
 # System overview architecture
 
-- **Last updated:** 2026-12-06
-- **Related ADRs:** [ADR-0001](../adr/0001-claude-code-cli-on-subscription.md) · [ADR-0002](../adr/0002-in-process-generation-queue-with-polling.md) · [ADR-0003](../adr/0003-drizzle-orm-with-neon.md) · [ADR-0004](../adr/0004-single-admin-env-credentials-and-signed-cookie.md) · [ADR-0005](../adr/0005-manual-long-lived-facebook-page-token.md) · [ADR-0006](../adr/0006-long-running-node-process-on-vps.md)
+- **Last updated:** 2026-12-08
+- **Related ADRs:** [ADR-0001](../adr/0001-claude-code-cli-on-subscription.md) · [ADR-0002](../adr/0002-in-process-generation-queue-with-polling.md) · [ADR-0003](../adr/0003-drizzle-orm-with-neon.md) · [ADR-0004](../adr/0004-single-admin-env-credentials-and-signed-cookie.md) · [ADR-0005](../adr/0005-manual-long-lived-facebook-page-token.md) · [ADR-0006](../adr/0006-long-running-node-process-on-vps.md) · [ADR-0007](../adr/0007-nitro-server-and-startup-plugin.md)
 
 ## Overview
 auto-post is a single-admin POC that turns a topic into a Facebook post. The admin types a topic, the server asks Claude to write the post through the Claude Code CLI on the owner's subscription, the admin reviews and edits the draft, and then publishes it to one Facebook Page through the Graph API. It is one TanStack Start app (UI and server in the same Node process) backed by a Neon Postgres database, running on a VPS where the Claude CLI is already logged in. Threads publishing is planned but not part of the POC.
@@ -15,7 +15,7 @@ Diagrams: [system context and request flow](../diagram/system-context.md) · [po
 | Auth middleware | Global guards: function middleware for server functions, request middleware for server routes. Anonymous → redirect to `/login` or HTTP 401. Login rate limit (5 failures / 15 min / IP) | Signed httpOnly cookie, `crypto.scrypt` hash, in-memory counter |
 | Server functions | `login`, `logout`, `createPostFromTopic`, `getPost`, `retryGeneration`, `listPosts`, `updatePostContent`, `discardPost`, `regeneratePost`, `restorePreviousDraft`, `publishPost`, `getFacebookConnection` | TanStack Start server functions |
 | Post lifecycle guard | Single `transitionPost` table of allowed status changes; anything else → HTTP 409. Conditional `UPDATE … WHERE status = …` so concurrent requests can't double-transition | Drizzle, Postgres |
-| Startup hook | Runs once per process before any request: env validation, `select 1`, mark orphaned `generating` / `publishing` posts as interrupted, refuse fake clients and test hooks in production | `src/server/startup.ts` |
+| Startup hook | Runs once per process before any request: env validation, `select 1`, mark orphaned `generating` / `publishing` posts as interrupted, refuse fake clients and test hooks in production | `src/server/startup.ts`, started by a Nitro plugin (`src/server/plugins/startup.ts`) and awaited by a request middleware (`src/start.ts`) |
 | Agent (`src/server/agent/`) | Versioned prompt template, FIFO queue (1 concurrent run), runner selection (`CLAUDE_RUNNER=cli|fake`), CLI error mapping | Node `child_process.spawn` |
 | Claude Code CLI | Writes the post text | `claude -p --output-format json`, tools/MCP disabled, empty temp cwd |
 | Facebook client | Publish to Page feed, read permalink, read Page name; maps Graph errors to app codes (`FACEBOOK_CLIENT=graph|fake`) | `fetch`, pinned Graph API version, 30 s timeout |
