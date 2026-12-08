@@ -1,0 +1,11 @@
+{
+  "_comment": "Recorded from Claude Code CLI 2.1.332; trimmed to the relevant fields.",
+  "type": "result",
+  "subtype": "success",
+  "is_error": true,
+  "api_error_status": 404,
+  "terminal_reason": "api_error",
+  "duration_ms": 1134,
+  "result": "There's an issue with the selected model (no-such-model). It may not exist or you may not have access to it. Run --model to pick a different model.",
+  "modelUsage": {}
+}

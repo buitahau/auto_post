@@ -1,0 +1,28 @@
+{
+  "_comment": "Recorded from Claude Code CLI 2.1.332; trimmed to the relevant fields.",
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "terminal_reason": "completed",
+  "duration_ms": 1917,
+  "result": "There's nothing quite like fresh bread straight from the oven. 🍞\n\nThat crackly crust, the warm, soft middle, the smell that fills the whole kitchen. You tell yourself you'll wait for it to cool, and two minutes later you're tearing off a corner and slathering it with butter. 🧈\n\nAre you a crusty-end person or a soft-middle person? 👇\n\n#FreshBread #Homemade #BakingLove #BreadLovers",
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 150,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 629,
+      "webSearchRequests": 0,
+      "costUSD": 0.00402,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 629,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  }
+}
