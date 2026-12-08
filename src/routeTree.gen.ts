@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedPostsIndexRouteImport } from './routes/_authed/posts.index'
+import { Route as AuthedPostsIdRouteImport } from './routes/_authed/posts.$id'
 import { Route as AuthedPostsNewRouteImport } from './routes/_authed/posts.new'
 
 const IndexRoute = IndexRouteImport.update({
@@ -34,6 +35,11 @@ const AuthedPostsIndexRoute = AuthedPostsIndexRouteImport.update({
   path: '/posts/',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedPostsIdRoute = AuthedPostsIdRouteImport.update({
+  id: '/posts/$id',
+  path: '/posts/$id',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedPostsNewRoute = AuthedPostsNewRouteImport.update({
   id: '/posts/new',
   path: '/posts/new',
@@ -43,12 +49,14 @@ const AuthedPostsNewRoute = AuthedPostsNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/posts/$id': typeof AuthedPostsIdRoute
   '/posts/new': typeof AuthedPostsNewRoute
   '/posts/': typeof AuthedPostsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/posts/$id': typeof AuthedPostsIdRoute
   '/posts/new': typeof AuthedPostsNewRoute
   '/posts': typeof AuthedPostsIndexRoute
 }
@@ -57,19 +65,21 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authed/posts/$id': typeof AuthedPostsIdRoute
   '/_authed/posts/new': typeof AuthedPostsNewRoute
   '/_authed/posts/': typeof AuthedPostsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/posts/new' | '/posts/'
+  fullPaths: '/' | '/login' | '/posts/$id' | '/posts/new' | '/posts/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/posts/new' | '/posts'
+  to: '/' | '/login' | '/posts/$id' | '/posts/new' | '/posts'
   id:
     | '__root__'
     | '/'
     | '/_authed'
     | '/login'
+    | '/_authed/posts/$id'
     | '/_authed/posts/new'
     | '/_authed/posts/'
   fileRoutesById: FileRoutesById
@@ -110,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPostsIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/posts/$id': {
+      id: '/_authed/posts/$id'
+      path: '/posts/$id'
+      fullPath: '/posts/$id'
+      preLoaderRoute: typeof AuthedPostsIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/posts/new': {
       id: '/_authed/posts/new'
       path: '/posts/new'
@@ -121,11 +138,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
+  AuthedPostsIdRoute: typeof AuthedPostsIdRoute
   AuthedPostsNewRoute: typeof AuthedPostsNewRoute
   AuthedPostsIndexRoute: typeof AuthedPostsIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedPostsIdRoute: AuthedPostsIdRoute,
   AuthedPostsNewRoute: AuthedPostsNewRoute,
   AuthedPostsIndexRoute: AuthedPostsIndexRoute,
 }
