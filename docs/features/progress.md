@@ -1,6 +1,6 @@
 # Feature progress
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-08_
 
 Statuses: `Todo` · `In progress` · `In review` · `Done` · `Blocked`
 
@@ -8,7 +8,7 @@ Statuses: `Todo` · `In progress` · `In review` · `Done` · `Blocked`
 
 | Feature | Status | Tasks done | Owner | Spec |
 |---|---|---|---|---|
-| admin-access | Todo | 0 / 3 | Unassigned | [spec](admin-access.md) |
+| admin-access | In progress | 1 / 3 | Unassigned | [spec](admin-access.md) |
 | ai-post-generation | Todo | 0 / 5 | Unassigned | [spec](ai-post-generation.md) |
 | post-review | Todo | 0 / 4 | Unassigned | [spec](post-review.md) |
 | facebook-publishing | Todo | 0 / 4 | Unassigned | [spec](facebook-publishing.md) |
@@ -20,7 +20,7 @@ Priority (MoSCoW): all five features are **Must** for the POC. Should-level task
 
 | # | Task | Status | Assignee | Notes |
 |---|---|---|---|---|
-| 001 | [Project skeleton, Neon connection and test tooling](../tasks/admin-access/001-project-skeleton-and-database.md) | Todo | | Must; no deps; start here; owns the startup hook, E2E DB fixtures and `ENABLE_TEST_HOOKS` |
+| 001 | [Project skeleton, Neon connection and test tooling](../tasks/admin-access/001-project-skeleton-and-database.md) | Done | | Must; no deps; start here; owns the startup hook, E2E DB fixtures and `ENABLE_TEST_HOOKS` |
 | 002 | [Admin login and logout](../tasks/admin-access/002-admin-login-and-logout.md) | Todo | | Must; after 001 |
 | 003 | [Protect all routes and server functions, rate-limit login](../tasks/admin-access/003-protect-routes-and-rate-limit-login.md) | Todo | | Must; after 002; adds protected placeholders for `/posts` and `/posts/new` |
 

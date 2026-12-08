@@ -1,10 +1,10 @@
 # Admin access
 
 - **Slug:** `admin-access`
-- **Status:** Todo
+- **Status:** In progress
 - **Ticket:** N/A — ticket system not defined yet (CLAUDE.md §6 is TBD)
 - **Tasks:** [docs/tasks/admin-access/](../tasks/admin-access/)
-- **Related ADRs / architecture:** [ADR-0003](../adr/0003-drizzle-orm-with-neon.md), [ADR-0004](../adr/0004-single-admin-env-credentials-and-signed-cookie.md), [system-overview](../architecture/system-overview.md). Lifecycle: [post-lifecycle](../diagram/post-lifecycle.md)
+- **Related ADRs / architecture:** [ADR-0003](../adr/0003-drizzle-orm-with-neon.md), [ADR-0004](../adr/0004-single-admin-env-credentials-and-signed-cookie.md), [ADR-0007](../adr/0007-nitro-server-and-startup-plugin.md), [system-overview](../architecture/system-overview.md). Lifecycle: [post-lifecycle](../diagram/post-lifecycle.md)
 
 ## Summary
 Sets up the application skeleton (TanStack Start, Neon, test tooling) and restricts the whole app to a single admin who signs in with credentials configured on the server. This matters because every action in the POC either spends the owner's Claude subscription quota or posts publicly to the Facebook Page, so no anonymous visitor may reach any page or server function.
@@ -86,5 +86,5 @@ Sets up the application skeleton (TanStack Start, Neon, test tooling) and restri
 - [ ] [developer] Every acceptance criterion (AC1–AC10) is met and ticked
 - [ ] [tester] All E2E scenarios (E2E-1 to E2E-9) pass in a real browser
 - [ ] [developer] Open questions resolved; adopted defaults recorded as `Assumption:`
-- [ ] [developer] CLAUDE.md §2–§4 commands and tooling filled in from the skeleton (task 001)
+- [x] [developer] CLAUDE.md §2–§4 commands and tooling filled in from the skeleton (task 001) — §3 and §4 filled · admin-access/001 · 2026-12-08
 - [ ] [developer] `progress.md`, related ADRs, and architecture docs are up to date

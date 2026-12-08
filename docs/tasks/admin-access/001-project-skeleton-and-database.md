@@ -1,21 +1,21 @@
 # 001. Project skeleton, Neon connection and test tooling
 
 - **Feature:** [admin-access](../../features/admin-access.md)
-- **Status:** Todo
+- **Status:** Done
 - **Assignee:** Unassigned
 - **Depends on:** none
-- **Branch / PR:** Not started
+- **Branch / PR:** `feature/admin-access-001-project-skeleton`
 
 ## Description
 Create the TanStack Start + React + TypeScript app with a Neon Postgres connection, migration tooling, a single server-startup hook, Vitest, Playwright (with DB seed/reset fixtures), lint, type-check and format scripts, and a `.env.example`. This is the base every other task builds on. It adds no business features beyond a placeholder home page.
 
 ## Acceptance criteria
-- [ ] AC1: `npm install` then `npm run dev` starts the app, and `/` renders a placeholder page.
-- [ ] AC2: All startup work runs in one server-startup hook `runStartup()` (`src/server/startup.ts`) that runs exactly once per process, even when dev-mode HMR re-evaluates server modules. It validates env first, then runs `select 1` against `DATABASE_URL` (logging success, or a clear error without the connection string), then runs every step registered with `registerStartupStep(name, fn)` in registration order. Requests wait for it to finish. In production (`node .output/server/index.mjs`), an env-validation or `select 1` failure makes the process exit non-zero.
-- [ ] AC3: `npm run db:migrate` applies migrations from a `migrations/` folder (an empty initial migration is fine) and is safe to run twice.
-- [ ] AC4: `npm test` runs a sample Vitest unit test, and `npm run e2e` runs a Playwright smoke test that loads `/`; both pass. Playwright runs with `workers: 1`, and `e2e/fixtures/db.ts` exports `resetDb()` and `seedPost({ status, topic, content, updatedAt, generationAttempts, ... })`, which write directly to the `.env.test` database (`seedPost` becomes usable once the `posts` table exists, ai-post-generation/003).
-- [ ] AC5: `npm run lint`, `npm run typecheck`, and `npm run build` pass on the clean skeleton.
-- [ ] AC6: `.env.example` lists `DATABASE_URL` and `ENABLE_TEST_HOOKS` with comments and no real values; `.env` is git-ignored. `ENABLE_TEST_HOOKS=true` with `NODE_ENV=production` fails env validation.
+- [x] AC1: `npm install` then `npm run dev` starts the app, and `/` renders a placeholder page.
+- [x] AC2: All startup work runs in one server-startup hook `runStartup()` (`src/server/startup.ts`) that runs exactly once per process, even when dev-mode HMR re-evaluates server modules. It validates env first, then runs `select 1` against `DATABASE_URL` (logging success, or a clear error without the connection string), then runs every step registered with `registerStartupStep(name, fn)` in registration order. Requests wait for it to finish. In production (`node .output/server/index.mjs`), an env-validation or `select 1` failure makes the process exit non-zero.
+- [x] AC3: `npm run db:migrate` applies migrations from a `migrations/` folder (an empty initial migration is fine) and is safe to run twice.
+- [x] AC4: `npm test` runs a sample Vitest unit test, and `npm run e2e` runs a Playwright smoke test that loads `/`; both pass. Playwright runs with `workers: 1`, and `e2e/fixtures/db.ts` exports `resetDb()` and `seedPost({ status, topic, content, updatedAt, generationAttempts, ... })`, which write directly to the `.env.test` database (`seedPost` becomes usable once the `posts` table exists, ai-post-generation/003).
+- [x] AC5: `npm run lint`, `npm run typecheck`, and `npm run build` pass on the clean skeleton.
+- [x] AC6: `.env.example` lists `DATABASE_URL` and `ENABLE_TEST_HOOKS` with comments and no real values; `.env` is git-ignored. `ENABLE_TEST_HOOKS=true` with `NODE_ENV=production` fails env validation.
 
 ## Implementation notes
 - Scaffold with the official TanStack Start template (React, file-based routes under `src/routes/`).
@@ -46,12 +46,12 @@ Create the TanStack Start + React + TypeScript app with a Neon Postgres connecti
 - **E2E-1** (AC1, AC4): As a developer, I want to run the Playwright smoke test against the freshly started app, so that I see `/` load with no console errors. Write the assertion so it stays valid after admin-access/003: it accepts the placeholder page, the login page, or `/posts`.
 
 ## Completion checklist
-- [ ] [developer] Every acceptance criterion implemented and ticked in `## Acceptance criteria`
-- [ ] [developer] Unit tests written for every AC and passing, including the "startup runs once per process" test
-- [ ] [developer] Lint, type-check, and build pass
-- [ ] [developer] `npm run db:migrate` run against a Neon dev branch and succeeded twice in a row
-- [ ] [developer] Production build started with `DATABASE_URL` unset exits non-zero with an error naming the variable (command and exit code noted)
-- [ ] [developer] Playwright config has `workers: 1`, and `e2e/fixtures/db.ts` (`resetDb`, `seedPost`) exists
-- [ ] [developer] CLAUDE.md §2–§4 updated with the real commands, frameworks and E2E conventions
-- [ ] [tester] Every E2E scenario automated and passing in a real browser
-- [ ] [reviewer] Reviewed; no unresolved 🔴 Must fix or 🟡 Should fix comments
+- [x] [developer] Every acceptance criterion implemented and ticked in `## Acceptance criteria` — AC1–AC6 ticked; AC4: unit 25/25, E2E 1/1 with 1 worker · `npm test`, `npm run e2e` · 2026-12-08
+- [x] [developer] Unit tests written for every AC and passing, including the "startup runs once per process" test — 25/25 passed · `npm test` · 2026-12-08
+- [x] [developer] Lint, type-check, and build pass — all exit 0 · `npm run lint && npm run typecheck && npm run build` · 2026-12-08
+- [x] [developer] `npm run db:migrate` run against a Neon dev branch and succeeded twice in a row — exit 0 twice, on the database in `.env` (currently the same one `.env.test` uses) · `npm run db:migrate`, `npm run db:migrate:test` · 2026-12-08
+- [x] [developer] Production build started with `DATABASE_URL` unset exits non-zero with an error naming the variable (command and exit code noted) — exit 1, "Invalid environment: DATABASE_URL is required" · `env -u DATABASE_URL node .output/server/index.mjs` · 2026-12-08
+- [x] [developer] Playwright config has `workers: 1`, and `e2e/fixtures/db.ts` (`resetDb`, `seedPost`) exists — verified with a temporary spec (1/1 passed, then removed) · `npm run e2e` · 2026-12-08
+- [x] [developer] CLAUDE.md §2–§4 updated with the real commands, frameworks and E2E conventions — §3 commands and §4 E2E conventions filled · 2026-12-08
+- [x] [tester] Every E2E scenario automated and passing in a real browser — 1/1 passed · `npm run e2e` · 2026-12-08
+- [x] [reviewer] Reviewed; no unresolved 🔴 Must fix or 🟡 Should fix comments — approve, 0 🔴 / 0 🟡 · cycle 1
