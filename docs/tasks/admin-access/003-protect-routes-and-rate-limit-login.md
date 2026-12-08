@@ -1,22 +1,22 @@
 # 003. Protect all routes and server functions, rate-limit login
 
 - **Feature:** [admin-access](../../features/admin-access.md)
-- **Status:** Todo
+- **Status:** Done
 - **Assignee:** Unassigned
 - **Depends on:** 002
-- **Branch / PR:** Not started
+- **Branch / PR:** `feature/admin-access-003-protect-routes-rate-limit`
 
 ## Description
 Make every page, server function and server route (`/api/*`) require the admin session, except `/login`, the `login` / `getSession` server functions, and `/api/health`. Support a safe redirect after login, and rate-limit failed logins per IP in a way the E2E suite can test without locking itself out.
 
 ## Acceptance criteria
-- [ ] AC1 (feature AC6): An anonymous visit to any route other than `/login` and `/api/health` redirects to `/login?redirect=<path>`; after login the admin lands on `<path>`.
-- [ ] AC2 (feature AC6): A `redirect` value that is absolute, protocol-relative (`//`), or not starting with `/` is ignored and the admin lands on `/posts`.
-- [ ] AC3 (feature AC7): Every server function and every server route returns HTTP 401 to an anonymous caller and performs no side effect. Two global guards enforce this, not per-handler checks: a function middleware whose allowlist is exactly `login` and `getSession`, and a request middleware for server routes whose allowlist is exactly `/api/health`. Any new server function or API route is therefore protected by default.
-- [ ] AC4 (feature AC5): After sign out, the back button to a protected page shows the login page (protected responses send `Cache-Control: no-store`).
-- [ ] AC5 (feature AC8): After 5 failed logins from one client IP within 15 minutes, the next attempt is rejected with "Too many attempts. Try again in 15 minutes." even with correct credentials; a successful login resets that IP's counter. Only when `ENABLE_TEST_HOOKS=true` (never in production), an `X-Test-Client-Ip` header overrides the limiter key, so the rate-limit E2E uses its own IP and never blocks other tests. Otherwise the header is ignored.
-- [ ] AC6 (feature AC6): `/` redirects a signed-in admin to `/posts` and an anonymous visitor to `/login`; the task 001 placeholder page is removed and the smoke E2E still passes.
-- [ ] AC7 (feature AC6): `/posts` and `/posts/new` exist as protected placeholder pages (heading only) under the `_authed` layout, so the redirect in AC1 can be tested before the real pages exist.
+- [x] AC1 (feature AC6): An anonymous visit to any route other than `/login` and `/api/health` redirects to `/login?redirect=<path>`; after login the admin lands on `<path>`.
+- [x] AC2 (feature AC6): A `redirect` value that is absolute, protocol-relative (`//`), or not starting with `/` is ignored and the admin lands on `/posts`.
+- [x] AC3 (feature AC7): Every server function and every server route returns HTTP 401 to an anonymous caller and performs no side effect. Two global guards enforce this, not per-handler checks: a function middleware whose allowlist is exactly `login` and `getSession`, and a request middleware for server routes whose allowlist is exactly `/api/health`. Any new server function or API route is therefore protected by default.
+- [x] AC4 (feature AC5): After sign out, the back button to a protected page shows the login page (protected responses send `Cache-Control: no-store`).
+- [x] AC5 (feature AC8): After 5 failed logins from one client IP within 15 minutes, the next attempt is rejected with "Too many attempts. Try again in 15 minutes." even with correct credentials; a successful login resets that IP's counter. Only when `ENABLE_TEST_HOOKS=true` (never in production), an `X-Test-Client-Ip` header overrides the limiter key, so the rate-limit E2E uses its own IP and never blocks other tests. Otherwise the header is ignored.
+- [x] AC6 (feature AC6): `/` redirects a signed-in admin to `/posts` and an anonymous visitor to `/login`; the task 001 placeholder page is removed and the smoke E2E still passes.
+- [x] AC7 (feature AC6): `/posts` and `/posts/new` exist as protected placeholder pages (heading only) under the `_authed` layout, so the redirect in AC1 can be tested before the real pages exist.
 
 ## Implementation notes
 - Use a pathless authenticated layout route (for example `src/routes/_authed.tsx`) whose `beforeLoad` calls `getSession()` and throws a redirect; move protected routes under it.
@@ -32,6 +32,10 @@ Make every page, server function and server route (`/api/*`) require the admin s
   3. Otherwise, the socket address.
 - Add `TRUST_PROXY` to `.env.example` with a comment that it is safe only when Node binds to 127.0.0.1 behind the proxy.
 - E2E for AC5 sends `X-Test-Client-Ip: 10.99.<random>.<random>` on every request in that spec (Playwright `extraHTTPHeaders` on a dedicated browser context). All other specs send no header and keep the socket IP.
+- As built: Start's built and dev servers send a `Response` thrown from function middleware with status 200, so `requireAdmin` also calls `setResponseStatus(401)`. The Vitest integration test can't reproduce this; check the status against a running server.
+- As built: the CSRF check runs first and answers an anonymous caller 401 (a signed-in, cross-site call still gets 403).
+- As built: the request guard recognises server routes by the `/api/` prefix, so every server route must live there.
+- As built: the function allowlist maps each name to its source file, and both must match, so a `login` or `getSession` declared elsewhere is protected. Moving either file means updating `allowlist.ts` (a unit test fails otherwise).
 - Edge cases: multiple tabs; a session that expires mid-use (the next server call returns 401 and the UI redirects to `/login`).
 
 ## Unit tests
@@ -57,9 +61,9 @@ Setup: AC5 runs in its own browser context with a unique `X-Test-Client-Ip` (see
 - **E2E-5** (AC6): As an anonymous visitor, I want to open `/`, so that I see the login page; after signing in, opening `/` shows the post list.
 
 ## Completion checklist
-- [ ] [developer] Every acceptance criterion implemented and ticked in `## Acceptance criteria`
-- [ ] [developer] Unit tests written for every AC and passing, including both allowlist tests, the two anonymous-401 integration checks, and the `X-Test-Client-Ip` on/off tests
-- [ ] [developer] Lint, type-check, and build pass
-- [ ] [developer] `TRUST_PROXY` added to `.env.example` with a comment
-- [ ] [tester] Every E2E scenario automated and passing in a real browser; the full suite passes when E2E-4 runs first
-- [ ] [reviewer] Reviewed; no unresolved 🔴 Must fix or 🟡 Should fix comments
+- [x] [developer] Every acceptance criterion implemented and ticked in `## Acceptance criteria` — AC1–AC7 ticked; 145/145 unit tests, plus a throwaway check that anonymous login works on the built and dev servers · `npm test` · 2026-12-08
+- [x] [developer] Unit tests written for every AC and passing, including both allowlist tests, the two anonymous-401 integration checks, and the `X-Test-Client-Ip` on/off tests — 145/145 passed, incl. allowlists, anonymous-401 integration checks (`src/server/auth/guards.integration.test.ts`) and header on/off · `npm test` · 2026-12-08
+- [x] [developer] Lint, type-check, and build pass — all exit 0 · `npm run lint && npm run typecheck && npm run build` · 2026-12-08
+- [x] [developer] `TRUST_PROXY` added to `.env.example` with a comment — added with the 127.0.0.1 warning; `.env.example` tests pass · `npm test` · 2026-12-08
+- [x] [tester] Every E2E scenario automated and passing in a real browser; the full suite passes when E2E-4 runs first — 14/14 passed (E2E-1 to E2E-5, all 5 scenarios); E2E-4 also passed run alone first · `npx playwright test` · 2026-12-08
+- [x] [reviewer] Reviewed; no unresolved 🔴 Must fix or 🟡 Should fix comments — approve, 0 🔴 / 0 🟡 · cycle 1

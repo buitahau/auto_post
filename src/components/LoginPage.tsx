@@ -1,10 +1,15 @@
 import { useHydrated, useNavigate } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useState, type FormEvent } from 'react'
-import { CREDENTIALS_REQUIRED, readCredentials } from '../lib/credentials'
+import {
+  CREDENTIALS_REQUIRED,
+  MAX_PASSWORD_LENGTH,
+  readCredentials,
+} from '../lib/credentials'
+import { safeRedirect } from '../lib/redirect'
 import { login } from '../server/auth/login'
 
-export function LoginPage() {
+export function LoginPage({ redirect }: Readonly<{ redirect?: string }>) {
   const navigate = useNavigate()
   const signIn = useServerFn(login)
   // The button stays disabled until React can handle the submit.
@@ -26,7 +31,7 @@ export function LoginPage() {
     try {
       const result = await signIn({ data: credentials })
       if (result.ok) {
-        await navigate({ to: '/posts' })
+        await navigate({ href: safeRedirect(redirect) })
         return
       }
       setError(result.error)
@@ -35,6 +40,10 @@ export function LoginPage() {
     }
     setSubmitting(false)
   }
+
+  const errorProps = error
+    ? { 'aria-invalid': true, 'aria-describedby': 'login-error' }
+    : {}
 
   return (
     <main>
@@ -49,6 +58,7 @@ export function LoginPage() {
             autoComplete="username"
             autoCapitalize="none"
             required
+            {...errorProps}
           />
           <label htmlFor="password">Password</label>
           <input
@@ -56,9 +66,16 @@ export function LoginPage() {
             name="password"
             type="password"
             autoComplete="current-password"
+            maxLength={MAX_PASSWORD_LENGTH}
             required
+            {...errorProps}
           />
-          <p className="error" aria-live="polite" data-testid="login-error">
+          <p
+            id="login-error"
+            className="error"
+            aria-live="polite"
+            data-testid="login-error"
+          >
             {error}
           </p>
           <button type="submit" disabled={!hydrated || submitting}>

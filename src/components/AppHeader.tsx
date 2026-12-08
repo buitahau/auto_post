@@ -26,7 +26,10 @@ export function AppHeader() {
     <header className="app-header">
       <strong>auto-post</strong>
       <nav aria-label="Main">
-        <Link to="/posts">Posts</Link>
+        <Link to="/posts" activeOptions={{ exact: true }}>
+          Posts
+        </Link>
+        <Link to="/posts/new">New post</Link>
       </nav>
       {failed && (
         <span className="error" role="alert">

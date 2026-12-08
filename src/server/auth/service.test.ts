@@ -1,6 +1,13 @@
-import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
+import {
+  deleteCookie,
+  getCookie,
+  getRequest,
+  setCookie,
+} from '@tanstack/react-start/server'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as startup from '../startup'
 import * as password from './password'
+import { resetAttempts } from './rate-limit'
 import { getSession, signIn, signOut } from './service'
 import { createSessionToken } from './session'
 
@@ -8,8 +15,10 @@ vi.mock('@tanstack/react-start/server', () => ({
   getCookie: vi.fn(),
   setCookie: vi.fn(),
   deleteCookie: vi.fn(),
+  getRequest: vi.fn(),
 }))
 vi.mock('./password', { spy: true })
+vi.mock('../startup', { spy: true })
 
 const SECRET = 's'.repeat(32)
 let hash: string
@@ -26,6 +35,10 @@ beforeEach(() => {
   vi.stubEnv('ENABLE_TEST_HOOKS', 'false')
   vi.stubEnv('NODE_ENV', 'test')
   vi.stubEnv('PROD', false)
+  vi.stubEnv('TRUST_PROXY', 'false')
+  vi.mocked(getRequest).mockReturnValue(new Request('http://localhost/'))
+  resetAttempts('unknown')
+  resetAttempts('9.9.9.9')
 })
 
 afterEach(() => {
@@ -89,6 +102,81 @@ describe('signIn', () => {
     })
     expect(password.verifyPassword).not.toHaveBeenCalled()
     expect(setCookie).not.toHaveBeenCalled()
+  })
+})
+
+describe('signIn rate limit', () => {
+  const TOO_MANY = {
+    ok: false,
+    error: 'Too many attempts. Try again in 15 minutes.',
+  }
+  const failTimes = async (times: number) => {
+    for (let i = 0; i < times; i++) await signIn('owner', 'wrong-password')
+  }
+  const from = (ip: string) =>
+    vi
+      .mocked(getRequest)
+      .mockReturnValue(
+        new Request('http://localhost/', { headers: { 'x-test-client-ip': ip } }),
+      )
+
+  it('rejects the 6th attempt even with correct credentials', async () => {
+    await failTimes(5)
+    vi.mocked(password.verifyPassword).mockClear()
+    await expect(signIn('owner', 'right-password')).resolves.toEqual(TOO_MANY)
+    expect(password.verifyPassword).not.toHaveBeenCalled()
+    expect(setCookie).not.toHaveBeenCalled()
+  })
+
+  it('counts parallel attempts', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () => signIn('owner', 'wrong-password')),
+    )
+    expect(password.verifyPassword).toHaveBeenCalledTimes(5)
+    expect(results.filter((r) => !r.ok && r.error === TOO_MANY.error)).toHaveLength(3)
+  })
+
+  it('resets the counter after a successful login', async () => {
+    await failTimes(4)
+    await signIn('owner', 'right-password')
+    await failTimes(4)
+    await expect(signIn('owner', 'right-password')).resolves.toEqual({ ok: true })
+  })
+
+  it('keys on X-Test-Client-Ip only when test hooks are on', async () => {
+    vi.stubEnv('ENABLE_TEST_HOOKS', 'true')
+    from('9.9.9.9')
+    await failTimes(5)
+    await expect(signIn('owner', 'right-password')).resolves.toEqual(TOO_MANY)
+    vi.mocked(getRequest).mockReturnValue(new Request('http://localhost/'))
+    await expect(signIn('owner', 'right-password')).resolves.toEqual({ ok: true })
+
+    vi.stubEnv('ENABLE_TEST_HOOKS', 'false')
+    from('9.9.9.9')
+    await failTimes(5)
+    from('8.8.8.8')
+    await expect(signIn('owner', 'right-password')).resolves.toEqual(TOO_MANY)
+  })
+
+  it('ignores X-Test-Client-Ip in production, even with test hooks on', async () => {
+    vi.stubEnv('ENABLE_TEST_HOOKS', 'true')
+    // The env loader refuses this pair, so fake the check to reach the guard.
+    vi.mocked(startup.isProduction).mockReturnValue(true)
+    for (let i = 0; i < 5; i++) {
+      from(`10.0.0.${i}`)
+      await failTimes(1)
+    }
+    from('10.0.0.9')
+    await expect(signIn('owner', 'right-password')).resolves.toEqual(TOO_MANY)
+    vi.mocked(startup.isProduction).mockRestore()
+  })
+
+  it('rejects an over-long password without hashing it', async () => {
+    await expect(signIn('owner', 'x'.repeat(1025))).resolves.toEqual({
+      ok: false,
+      error: 'Invalid username or password',
+    })
+    expect(password.verifyPassword).not.toHaveBeenCalled()
   })
 })
 

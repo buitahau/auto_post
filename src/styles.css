@@ -23,6 +23,11 @@ main {
   border-bottom: 1px solid GrayText;
 }
 
+.app-header nav {
+  display: flex;
+  gap: 1rem;
+}
+
 .app-header button {
   margin-left: auto;
 }
